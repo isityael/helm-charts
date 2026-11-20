@@ -12,10 +12,8 @@ Helm chart for the Kubernetes [CSI Driver NFS](https://github.com/kubernetes-csi
 ## Install
 
 ```bash
-helm repo add yaelmoshi https://yaelmoshi.github.io/helm-charts
-helm repo update
-
-helm install csi-driver-nfs yaelmoshi/csi-driver-nfs -n kube-system
+helm install csi-driver-nfs oci://git.m0sh1.cc/isityael/charts/csi-driver-nfs --version 4.14.15 \
+  -n kube-system
 ```
 
 ## Configuration

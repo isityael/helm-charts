@@ -11,10 +11,8 @@ Helm chart for [Cloudflare Tunnel connector](https://developers.cloudflare.com/c
 ## Install
 
 ```bash
-helm repo add yaelmoshi https://yaelmoshi.github.io/helm-charts
-helm repo update
-
-helm install cloudflared yaelmoshi/cloudflared -n cloudflared --create-namespace -f values.yaml
+helm install cloudflared oci://git.m0sh1.cc/isityael/charts/cloudflared --version 1.5.12 \
+  -n cloudflared --create-namespace -f values.yaml
 ```
 
 ## Configuration

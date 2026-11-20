@@ -12,10 +12,7 @@ Helm chart for `tailscale-webhook-relay`, a webhook relay that verifies Tailscal
 ## Install
 
 ```bash
-helm repo add yaelmoshi https://yaelmoshi.github.io/helm-charts
-helm repo update
-
-helm install tailscale-webhook-relay yaelmoshi/tailscale-webhook-relay \
+helm install tailscale-webhook-relay oci://git.m0sh1.cc/isityael/charts/tailscale-webhook-relay --version 0.4.2 \
   -n tailscale --create-namespace \
   --set ntfyURL=https://ntfy.example.com/tailscale-events \
   --set existingSecret=tailscale-webhook-relay
