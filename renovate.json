@@ -72,6 +72,19 @@
       "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-yael\\.(?<build>\\d+)$"
     },
     {
+      "description": "Skip cloudpirates/common 2.2.2: advertised by the datasource but the OCI tag returns not found when Helm fetches it. Newest real tag is 2.2.1.",
+      "matchManagers": [
+        "helmv3"
+      ],
+      "matchPackageNames": [
+        "registry-1.docker.io/cloudpirates/common"
+      ],
+      "matchFileNames": [
+        "charts/valkey-ha/Chart.yaml"
+      ],
+      "allowedVersions": "!/^2\\.2\\.2$/"
+    },
+    {
       "matchManagers": [
         "helmv3",
         "helm-values"
