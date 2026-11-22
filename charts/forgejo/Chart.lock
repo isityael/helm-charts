@@ -4,6 +4,6 @@ dependencies:
   version: 17.3.3
 - name: forgejo-runner
   repository: oci://git.m0sh1.cc/isityael/charts
-  version: 0.1.33
-digest: sha256:6c520e4317497f02e18baa2a7d4088f7e300b2d62901c840c59c1e5edaa3e334
-generated: "2026-11-19T08:34:03.370581639Z"
+  version: 0.1.34
+digest: sha256:7805f4fb0d652fbfcbdb7da2945bca879aebf557c883581a3c74aa18ed0ba92b
+generated: "2026-11-22T23:46:11.369264663Z"
