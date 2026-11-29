@@ -4,6 +4,6 @@ dependencies:
   version: 9.21.1
 - name: prometheus-pve-exporter
   repository: https://charts.christianhuth.de
-  version: 2.12.1
-digest: sha256:071e9b3eb752528a063ddb33d35704d401a6756f30b262029dd486e7718b6412
-generated: "2026-11-11T04:58:31.779201128Z"
+  version: 2.13.0
+digest: sha256:e5d0fdfd98968d72a8a33dd54959a922da7c7e4169dd5491f6bebd0ced709110
+generated: "2026-11-29T23:48:03.230349821Z"

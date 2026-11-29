@@ -45,5 +45,5 @@ dependencies:
     repository: https://prometheus-community.github.io/helm-charts
   - name: prometheus-pve-exporter
     alias: pveexporter
-    version: 2.12.1
+    version: 2.13.0
     repository: https://charts.christianhuth.de

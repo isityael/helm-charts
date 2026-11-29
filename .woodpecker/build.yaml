@@ -30,7 +30,7 @@ steps:
     # ("Ignore self-built images"), so the previous ci-contract-* pin could
     # never be updated. Track the released tag that infra also runs; jq and
     # python3 ship in the image, so only the genuinely absent tools are added.
-    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.1749
+    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.1870
     commands:
       - apk add --no-cache deno perl perl-utils ripgrep
       - bash .ci/test-shell.sh
