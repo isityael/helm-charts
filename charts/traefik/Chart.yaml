@@ -23,7 +23,7 @@ keywords:
 dependencies:
   - name: traefik-chart
     alias: traefik
-    version: 42.4.2
+    version: 43.0.0
     repository: oci://dhi.io
 annotations:
   artifacthub.io/links: |
