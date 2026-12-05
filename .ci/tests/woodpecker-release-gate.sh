@@ -35,7 +35,7 @@ fail() {
 [[ "$(yq -r '[.steps[] | select(.name == "repository-contracts")] | length' "$build_workflow")" -eq 1 ]] \
   || fail "build workflow must define exactly one repository-contracts step"
 repository_contract_image="$(yq -r '.steps[] | select(.name == "repository-contracts") | .image' "$build_workflow")"
-[[ "$repository_contract_image" =~ ^harbor\.m0sh1\.cc/apps/k8s-lint-tools:ci-contract-[0-9a-f]{8}-[0-9]+$ ]] \
-  || fail "repository contract image must use a retained ci-contract version tag"
+[[ "$repository_contract_image" =~ ^git\.m0sh1\.cc/isityael/k8s-lint-tools:v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+  || fail "repository contract image must use an explicit released Forgejo version tag"
 
 echo "Woodpecker release gating contract passed"
