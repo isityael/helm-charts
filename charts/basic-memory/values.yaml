@@ -24,7 +24,7 @@ image:
   repository: ghcr.io/basicmachines-co/basic-memory
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.0.0"
+  tag: "1.1.0"
 
 imagePullSecrets: []
 
@@ -52,7 +52,7 @@ busyboxTools:
 denoTools:
   image:
     repository: dhi.io/deno
-    tag: "2.9.8-debian13"
+    tag: "2.9.9-debian13"
     pullPolicy: IfNotPresent
 
 # -----------------------------------------------------------------------------
