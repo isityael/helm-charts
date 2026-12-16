@@ -3,8 +3,8 @@ name: cnpg-stack
 description: CloudNativePG stack wrapper (operator, cluster, barman plugin, pooler, metrics)
 type: application
 icon: https://raw.githubusercontent.com/cloudnative-pg/artwork/main/cloudnativepg-logo.svg
-version: 0.15.33
-appVersion: "1.30.2"
+version: 0.15.34
+appVersion: "1.30.3"
 kubeVersion: ">=1.29.0-0"
 maintainers:
   - name: m0sh1
@@ -31,7 +31,7 @@ annotations:
       url: https://git.m0sh1.cc/isityael/helm-charts/src/branch/main/charts/cnpg-stack
   artifacthub.io/changes: |
     - kind: changed
-      description: Align wrapper metadata with the vendored CloudNativePG 1.30.2 operator.
+      description: Align wrapper metadata with the vendored CloudNativePG 1.30.3 operator.
     - kind: added
       description: Helm test pod running pg_isready against the primary and pooler (`cnpg.tests.enabled`).
     - kind: changed
