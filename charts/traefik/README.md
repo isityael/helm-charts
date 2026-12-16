@@ -42,7 +42,9 @@ helm install traefik oci://git.m0sh1.cc/isityael/charts/traefik \
 | `crowdsecBouncer.*` | Renders the `crowdsec-bouncer` Middleware: LAPI host, scheme and key file, mode, AppSec settings, trusted client IPs |
 | `securityHeaders.*` | Renders the `security-headers` Middleware (HSTS always; frame options, referrer policy and CSP when set) |
 | `apexRedirect.*` | HTTPRoute that redirects `hostnames` to `hostname`; `name` keeps an existing route name |
-| `securityTxt.*` | Serves `content` at `/.well-known/security.txt` for `hostnames` from an non-root Caddy (`image`) |
+| `securityTxt.*` | Serves `content` at `/.well-known/security.txt` for `hostnames` from non-root Caddy (`image`) |
+| `securityTxt.webFinger.domain` | Optional host from `hostnames` that answers account discovery requests |
+| `securityTxt.webFinger.issuer` | Exact HTTPS issuer from OIDC discovery, including any trailing slash |
 
 Enabled apex and `security.txt` resources fail to render until their hostnames
 and content are set.

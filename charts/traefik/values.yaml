@@ -14,6 +14,10 @@ securityTxt:
   enabled: false
   # Serves security.txt; non-root DHI Caddy.
   image: dhi.io/caddy:2.11.9-debian13
+  # Optional OIDC issuer discovery on one of the apex hosts.
+  webFinger:
+    domain: ""
+    issuer: ""
   hostnames: []
   content: ""
 

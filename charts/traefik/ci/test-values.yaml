@@ -28,6 +28,9 @@ apexRedirect:
 securityTxt:
   enabled: true
   hostnames: [example.com, www.example.com]
+  webFinger:
+    domain: example.com
+    issuer: https://auth.example.com/application/o/tailscale/
   content: |
     Contact: mailto:security@example.com
     Expires: 2027-01-01T12:00:00Z
