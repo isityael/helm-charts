@@ -16,7 +16,7 @@ steps:
       - gitleaks detect --source . --no-git --config .gitleaks.toml
 
   - name: renovate-helm-auth
-    image: dhi.io/node:26.15.0-alpine3.24-dev
+    image: dhi.io/node:26.15.1-alpine3.24-dev
     commands:
       - node --test .ci/tests/renovate-helm-dependency-update.mjs
 
@@ -30,7 +30,7 @@ steps:
     # ("Ignore self-built images"), so the previous ci-contract-* pin could
     # never be updated. Track the released tag that infra also runs; jq and
     # python3 ship in the image, so only the genuinely absent tools are added.
-    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.1950
+    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2048
     commands:
       - apk add --no-cache deno perl perl-utils ripgrep
       - bash .ci/test-shell.sh
