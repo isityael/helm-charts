@@ -1,9 +1,9 @@
 dependencies:
 - name: forgejo
   repository: oci://code.forgejo.org/forgejo-helm
-  version: 17.3.4
+  version: 17.3.5
 - name: forgejo-runner
   repository: oci://git.m0sh1.cc/isityael/charts
   version: 0.1.34
-digest: sha256:ac2de7588b3e6ce60120216cc970ea0fdeb672a671f9cf47f049e950fe640ba5
-generated: "2026-12-11T18:55:54.11021388Z"
+digest: sha256:42bd591ec597900607fa341dec4ce36c384888c43dde95b1e791d141d92e93d0
+generated: "2026-12-19T12:33:14.928502432Z"
