@@ -1,24 +1,23 @@
+# Publish only a candidate, using the same protected push scope as Helm.
+depends_on: [chart-version-guard]
 when:
-  - event: tag
-    ref: refs/tags/chart-version-guard-candidate-v*-ym.*
+  - event: push
+    branch: main
+    path:
+      include:
+        - ".ci/chart-version-guard/CANDIDATE"
 
 steps:
-  - name: validate-guard-version
-    image: dhi.io/alpine-base:3.24-dev
-    commands:
-      - |
-        set -eu
-        series="chart-version-guard-candidate-v$(cat .ci/chart-version-guard/VERSION)-ym."
-        suffix="$${CI_COMMIT_TAG#"$series"}"
-        test "$suffix" != "$CI_COMMIT_TAG"
-        case "$suffix" in ''|0*|*[!0-9]*) exit 1 ;; esac
-
   - name: build-guard-candidate
     image: dhi.io/golang:1.27.5-debian13-dev
     commands:
       - |
         set -eu
         cd .ci/chart-version-guard
+        version="$(cat VERSION)"
+        revision="$(cat CANDIDATE)"
+        case "$revision" in ''|0*|*[!0-9]*) exit 1 ;; esac
+        echo "Building v$version-ym.$revision candidate"
         mkdir -p layer/usr/local/bin
         CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -trimpath \
           -ldflags="-s -w" -o layer/usr/local/bin/chart-version-guard ./cmd/chart-version-guard
