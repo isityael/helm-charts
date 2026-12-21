@@ -40,7 +40,7 @@ esac
 # moves visible so moving a chart file into the guard still checks the chart.
 changed="$(git diff --no-renames --name-only "${base}" HEAD -- . \
   ':(exclude).ci/chart-version-guard/**' \
-  ':(exclude).woodpecker/chart-version-guard.yaml')"
+  ':(exclude).woodpecker/chart-version-guard*.yaml')"
 if grep -qE '^(\.ci/|\.woodpecker/|mise\.toml$|\.kube-linter\.yaml$)' <<<"${changed}"; then
   all_charts
   exit 0

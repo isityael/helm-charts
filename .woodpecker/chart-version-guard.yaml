@@ -4,7 +4,7 @@ when:
     path: &guard-paths
       include:
         - ".ci/chart-version-guard/**"
-        - ".woodpecker/chart-version-guard.yaml"
+        - ".woodpecker/chart-version-guard*.yaml"
   - event: push
     branch: main
     path: *guard-paths
