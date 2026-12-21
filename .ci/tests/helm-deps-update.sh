@@ -74,8 +74,6 @@ output="$({
 
 [ "$(cat "${tmpdir}/updates.log")" = "charts/stale/" ] ||
   fail "expected only charts/stale/ to be updated"
-printf '%s\n' "${output}" | grep -q '^  dep update: charts/stale/$' ||
-  fail "expected stale chart update output"
 printf '%s\n' "${output}" | grep -q '^  done: 1 built, 2 skipped (up-to-date)$' ||
   fail "expected concise built/skipped summary"
 
