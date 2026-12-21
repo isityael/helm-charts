@@ -19,7 +19,7 @@ kube-linter = "0.8.3"
 python      = "3.15.3"
 # The markdown-lint / markdown-fix tasks invoke rumdl; unpinned they fell back
 # to whatever happened to be installed globally.
-rumdl       = "0.4.2"
+rumdl       = "0.4.3"
 # Matches infra and provisioning, and the pinned pre-commit gitleaks hook.
 gitleaks    = "8.30.1"
 ripgrep     = "16.0.0"
