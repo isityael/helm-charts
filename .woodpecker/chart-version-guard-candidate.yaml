@@ -9,21 +9,10 @@ when:
 
 steps:
   - name: build-guard-candidate
-    image: dhi.io/golang:1.27.5-debian13-dev
+    image: dhi.io/rust:1.100.1-debian13-dev
     commands:
-      - |
-        set -eu
-        cd .ci/chart-version-guard
-        version="$(cat VERSION)"
-        revision="$(cat CANDIDATE)"
-        case "$revision" in ''|0*|*[!0-9]*) exit 1 ;; esac
-        echo "Building v$version-ym.$revision candidate"
-        mkdir -p layer/usr/local/bin
-        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -trimpath \
-          -ldflags="-s -w" -o layer/usr/local/bin/chart-version-guard ./cmd/chart-version-guard
-        layer/usr/local/bin/chart-version-guard check --staged --repo ../..
-        tar --owner=0 --group=0 --mtime=@0 -cf guard.tar -C layer usr/local/bin/chart-version-guard
-        sha256sum layer/usr/local/bin/chart-version-guard
+      - cargo build --manifest-path .ci/chart-version-guard/Cargo.toml --release --locked -j 2 --bins
+      - ./.ci/chart-version-guard/target/release/guard-release layer
 
   - name: publish-guard-candidate
     image: dhi.io/crane:0.22.1-debian13-dev
@@ -36,14 +25,4 @@ steps:
         from_secret: dhi_username
       DHI_PASSWORD:
         from_secret: dhi_password
-    commands:
-      - |
-        set -eu
-        export DOCKER_CONFIG="$(mktemp -d)"
-        printf '%s' "$REGISTRY_PASSWORD" \
-          | crane auth login git.m0sh1.cc -u "$REGISTRY_USERNAME" --password-stdin
-        printf '%s' "$DHI_PASSWORD" | crane auth login dhi.io -u "$DHI_USERNAME" --password-stdin
-        target="git.m0sh1.cc/isityael/chart-version-guard:candidate-${CI_COMMIT_SHA:0:8}-${CI_PIPELINE_NUMBER}"
-        crane append --platform linux/amd64 --base dhi.io/golang:1.27.5-debian13-dev \
-          --new_layer .ci/chart-version-guard/guard.tar --new_tag "$target"
-        crane digest "$target"
+    entrypoint: ["./.ci/chart-version-guard/target/release/guard-release", "publish"]

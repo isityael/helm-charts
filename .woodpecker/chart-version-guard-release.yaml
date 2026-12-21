@@ -8,6 +8,11 @@ when:
         - ".ci/chart-version-guard/RELEASE"
 
 steps:
+  - name: build-promotion-tool
+    image: dhi.io/rust:1.100.1-debian13-dev
+    commands:
+      - cargo build --manifest-path .ci/chart-version-guard/Cargo.toml --release --locked -j 2 --bin guard-release
+
   - name: promote-guard
     image: dhi.io/crane:0.22.1-debian13-dev
     environment:
@@ -15,21 +20,4 @@ steps:
         from_secret: forgejo_package_username
       REGISTRY_PASSWORD:
         from_secret: forgejo_package_token
-    commands:
-      - |
-        set -eu
-        cd .ci/chart-version-guard
-        read -r version candidate digest < RELEASE
-        test "$version" = "v$(cat VERSION)-ym.$(cat CANDIDATE)"
-        printf '%s\n' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+-ym\.[1-9][0-9]*$'
-        printf '%s\n' "$candidate" | grep -Eq '^candidate-[a-f0-9]{8}-[0-9]+$'
-        printf '%s\n' "$digest" | grep -Eq '^sha256:[a-f0-9]{64}$'
-        repo=git.m0sh1.cc/isityael/chart-version-guard
-        export DOCKER_CONFIG="$(mktemp -d)"
-        printf '%s' "$REGISTRY_PASSWORD" | crane auth login git.m0sh1.cc -u "$REGISTRY_USERNAME" --password-stdin
-        test "$(crane digest "$repo:$candidate")" = "$digest"
-        tags="$(crane ls "$repo")"
-        if ! printf '%s\n' "$tags" | grep -Fxq "$version"; then
-          crane tag "$repo@$digest" "$version"
-        fi
-        test "$(crane digest "$repo:$version")" = "$digest"
+    entrypoint: ["./.ci/chart-version-guard/target/release/guard-release", "promote"]
