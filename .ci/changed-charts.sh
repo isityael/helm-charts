@@ -36,7 +36,11 @@ case "${CI_PIPELINE_EVENT:-}" in
     ;;
 esac
 
-changed="$(git diff --name-only "${base}" HEAD)"
+# Guard sources have their own workflow. Keep both sides of cross-directory
+# moves visible so moving a chart file into the guard still checks the chart.
+changed="$(git diff --no-renames --name-only "${base}" HEAD -- . \
+  ':(exclude).ci/chart-version-guard/**' \
+  ':(exclude).woodpecker/chart-version-guard.yaml')"
 if grep -qE '^(\.ci/|\.woodpecker/|mise\.toml$|\.kube-linter\.yaml$)' <<<"${changed}"; then
   all_charts
   exit 0
