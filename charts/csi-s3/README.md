@@ -33,7 +33,7 @@ upstream:
     name: csi-s3-secret
 
 maintainedImage:
-  tag: v0.43.9-yael.19
+  tag: v0.43.9-yael.20
   digest: ""
 
 storageClasses:

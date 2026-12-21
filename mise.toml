@@ -23,7 +23,7 @@ rumdl       = "0.4.3"
 # Matches infra and provisioning, and the pinned pre-commit gitleaks hook.
 gitleaks    = "8.30.1"
 ripgrep     = "16.0.0"
-prek        = "0.6.1"
+prek        = "0.6.2"
 
 [env]
 _.python.venv = { path = ".venv", create = true } # create the venv if it doesn't exist
