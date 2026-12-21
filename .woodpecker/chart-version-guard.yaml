@@ -1,0 +1,27 @@
+when:
+  - event: manual
+  - event: pull_request
+    path: &guard-paths
+      include:
+        - ".ci/chart-version-guard/**"
+        - ".woodpecker/chart-version-guard.yaml"
+  - event: push
+    branch: main
+    path: *guard-paths
+
+labels:
+  workload: light
+
+steps:
+  - name: test-guard
+    image: dhi.io/golang:1.27.5-debian13-dev
+    environment:
+      GOFLAGS: -mod=readonly -p=1
+      GOMAXPROCS: "1"
+      GOMEMLIMIT: 768MiB
+    commands:
+      - cd .ci/chart-version-guard
+      - go mod tidy -diff
+      - go mod verify
+      - go test -vet=all ./...
+      - test -z "$(gofmt -l cmd internal)"
