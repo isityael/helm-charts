@@ -154,3 +154,28 @@ func TestCheckCommandAcceptsRepeatedIgnore(t *testing.T) {
 		t.Fatalf("unexpected failures: %q", stdout.String())
 	}
 }
+
+func TestPreCommitChecksOnlyStagedVersion(t *testing.T) {
+	repo := newGitRepo(t)
+	writeFile(t, repo, "app/Chart.yaml", "apiVersion: v2\nname: app\nversion: 0.1.0\n")
+	writeFile(t, repo, "app/values.yaml", "enabled: true\n")
+	commitAll(t, repo, "initial")
+
+	writeFile(t, repo, "app/values.yaml", "enabled: false\n")
+	runGit(t, repo, "add", "app/values.yaml")
+
+	// The hook must reject a bump left in the worktree until it is staged.
+	writeFile(t, repo, "app/Chart.yaml", "apiVersion: v2\nname: app\nversion: 0.1.1\n")
+	t.Chdir(repo)
+	args := []string{"check", "--staged", "--repo", "."}
+	var stdout, stderr bytes.Buffer
+	if code := Run(t.Context(), args, nil, &stdout, &stderr); code != 1 || !strings.Contains(stdout.String(), "app/values.yaml") {
+		t.Fatalf("unstaged bump: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+	runGit(t, repo, "add", "app/Chart.yaml")
+	stdout.Reset()
+	stderr.Reset()
+	if code := Run(t.Context(), args, nil, &stdout, &stderr); code != 0 {
+		t.Fatalf("staged bump: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}

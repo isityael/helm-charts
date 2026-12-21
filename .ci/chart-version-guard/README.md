@@ -54,3 +54,12 @@ Imported from [the standalone guard](https://git.m0sh1.cc/isityael/chart-version
 Run `go test ./...` in this directory. Use this directory as the Docker build context.
 The existing standalone pipeline remains the only publisher of
 `git.m0sh1.cc/isityael/chart-version-guard` until the release workflow is transferred.
+
+## Existing pre-commit and Go users
+
+Keep the standalone repository available for hooks pinned to its Git revisions
+and for installs using its original Go module path. The import lives in a nested
+module, so changing only a pre-commit repository URL would break installation.
+The existing hook invokes `chart-version-guard check --staged --repo .` from the
+consumer checkout. Test that invocation with the packaged binary before moving
+any callers. Keep the existing image name and release tags during the handover.

@@ -159,24 +159,6 @@ func TestBumpPatchFailsForNonSemver(t *testing.T) {
 	}
 }
 
-func TestCheckStagedIndexFailsWithoutVersionBump(t *testing.T) {
-	repo := newGitRepo(t)
-	writeFile(t, repo, "app/Chart.yaml", "apiVersion: v2\nname: app\nversion: 0.1.0\n")
-	writeFile(t, repo, "app/values.yaml", "enabled: true\n")
-	commitAll(t, repo, "initial")
-
-	writeFile(t, repo, "app/values.yaml", "enabled: false\n")
-	runGit(t, repo, "add", "app/values.yaml")
-
-	result, err := Check(t.Context(), Options{Repo: repo, Base: "HEAD", Head: IndexRef})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if result.OK() {
-		t.Fatal("expected staged index failure")
-	}
-}
-
 func newGitRepo(t *testing.T) string {
 	t.Helper()
 	repo := t.TempDir()
