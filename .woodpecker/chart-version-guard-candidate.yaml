@@ -14,27 +14,37 @@ steps:
         case "$suffix" in ''|0*|*[!0-9]*) exit 1 ;; esac
 
   - name: build-guard-candidate
-    image: woodpeckerci/plugin-docker-buildx:6.1.2
-    privileged: true
-    settings:
-      registry: git.m0sh1.cc
-      repo: git.m0sh1.cc/isityael/chart-version-guard
-      dockerfile: .ci/chart-version-guard/Dockerfile
-      context: .ci/chart-version-guard
-      platforms: [linux/amd64]
-      tags:
-        - "candidate-${CI_COMMIT_SHA:0:8}-${CI_PIPELINE_NUMBER}"
-      logins:
-        - registry: git.m0sh1.cc
-          username:
-            from_secret: forgejo_public_package_username
-          password:
-            from_secret: forgejo_public_package_token
-        - registry: dhi.io
-          username:
-            from_secret: dhi_username
-          password:
-            from_secret: dhi_password
-      provenance: mode=max
-      buildkit_driveropt: network=host
-      cache_from: 'type=registry\,ref=git.m0sh1.cc/isityael/chart-version-guard:buildcache'
+    image: dhi.io/golang:1.27.5-debian13-dev
+    commands:
+      - |
+        set -eu
+        cd .ci/chart-version-guard
+        mkdir -p layer/usr/local/bin
+        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -trimpath \
+          -ldflags="-s -w" -o layer/usr/local/bin/chart-version-guard ./cmd/chart-version-guard
+        layer/usr/local/bin/chart-version-guard check --staged --repo ../..
+        tar --owner=0 --group=0 --mtime=@0 -cf guard.tar -C layer usr/local/bin/chart-version-guard
+        sha256sum layer/usr/local/bin/chart-version-guard
+
+  - name: publish-guard-candidate
+    image: dhi.io/crane:0.22.1-debian13-dev
+    environment:
+      REGISTRY_USERNAME:
+        from_secret: forgejo_public_package_username
+      REGISTRY_PASSWORD:
+        from_secret: forgejo_public_package_token
+      DHI_USERNAME:
+        from_secret: dhi_username
+      DHI_PASSWORD:
+        from_secret: dhi_password
+    commands:
+      - |
+        set -eu
+        export DOCKER_CONFIG="$(mktemp -d)"
+        printf '%s' "$REGISTRY_PASSWORD" \
+          | crane auth login git.m0sh1.cc -u "$REGISTRY_USERNAME" --password-stdin
+        printf '%s' "$DHI_PASSWORD" | crane auth login dhi.io -u "$DHI_USERNAME" --password-stdin
+        target="git.m0sh1.cc/isityael/chart-version-guard:candidate-${CI_COMMIT_SHA:0:8}-${CI_PIPELINE_NUMBER}"
+        crane append --platform linux/amd64 --base dhi.io/golang:1.27.5-debian13-dev \
+          --new_layer .ci/chart-version-guard/guard.tar --new_tag "$target"
+        crane digest "$target"
