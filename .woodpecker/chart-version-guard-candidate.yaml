@@ -30,9 +30,9 @@ steps:
     image: dhi.io/crane:0.22.1-debian13-dev
     environment:
       REGISTRY_USERNAME:
-        from_secret: forgejo_public_package_username
+        from_secret: forgejo_package_username
       REGISTRY_PASSWORD:
-        from_secret: forgejo_public_package_token
+        from_secret: forgejo_package_token
       DHI_USERNAME:
         from_secret: dhi_username
       DHI_PASSWORD:
