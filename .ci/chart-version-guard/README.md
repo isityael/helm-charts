@@ -52,8 +52,13 @@ chart-version-guard check --ci woodpecker --repo . --ignore 'charts/**'
 
 Imported from [the standalone guard](https://git.m0sh1.cc/isityael/chart-version-guard/src/commit/21b5acd7505b929310bd0b97e6b2ea3fc7e635ec).
 Run `go test ./...` in this directory. Use this directory as the Docker build context.
-The existing standalone pipeline remains the only publisher of
-`git.m0sh1.cc/isityael/chart-version-guard` until the release workflow is transferred.
+On main, increase `CANDIDATE` to build an unprivileged Linux AMD64 image.
+Check the binary checksum, CLI behavior and vulnerability scan. In a separate
+signed commit update `RELEASE` with the version, candidate tag and verified
+manifest digest. The version must be fresh across both repositories and the
+registry. The protected push promotes the exact image without rebuilding.
+Keep callers pinned until the registry digest matches. For rollback, retain
+the prior pin and publish a fresh version for any correction.
 
 ## Existing pre-commit and Go users
 
