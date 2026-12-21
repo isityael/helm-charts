@@ -99,7 +99,7 @@ spec:
               {{- if .enabled }}
               echo "Ensuring role exists: {{ .name }}"
               role="{{ .name }}"
-              login_flag="{{ if (default true .login) }}LOGIN{{ else }}NOLOGIN{{ end }}"
+              login_flag="{{ if (dig "login" true .) }}LOGIN{{ else }}NOLOGIN{{ end }}"
               role_password=""
               {{- if .passwordSecret }}
               secret_path="/secrets/{{ .passwordSecret.name }}/password"

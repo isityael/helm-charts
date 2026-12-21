@@ -140,7 +140,7 @@ test_init_roles_preserves_existing_passwords() {
   # Synthetic test input only; never use or log a real Secret.
   printf '%s' 'fixture-password' >"${harness}/secrets/ci-role/password"
   helm template cnpg-stack "${chart}" \
-    --set-json 'cnpg.roles=[{"enabled":true,"name":"ci_app","passwordSecret":{"name":"ci-role"}},{"enabled":true,"name":"ci_nopassword"}]' \
+    --set-json 'cnpg.roles=[{"enabled":true,"name":"ci_app","passwordSecret":{"name":"ci-role"}},{"enabled":true,"name":"ci_nopassword","login":false}]' \
     --set-json 'cnpg.databases=[{"enabled":true,"name":"ci_app","owner":"ci_app"}]' |
     yq eval-all -r 'select(.kind == "Job" and .metadata.name == "cnpg-main-init-roles") | .spec.template.spec.containers[0].command[2]' - |
     sed "s|/secrets/|${harness}/secrets/|g" >"${harness}/bootstrap.sh"
@@ -166,6 +166,11 @@ case "$sql" in
   "CREATE ROLE "*)
     role="$(printf '%s' "$sql" | sed 's/^CREATE ROLE "\{0,1\}\([^" ]*\)"\{0,1\} .*/\1/')"
     [ ! -f "$TEST_STATE/role-$role" ] || exit 21
+    case "$role:$sql" in
+      ci_nopassword:*" NOLOGIN;") ;;
+      ci_app:*" LOGIN PASSWORD "*) ;;
+      ci_nopassword:*|ci_app:*) exit 25 ;;
+    esac
     touch "$TEST_STATE/role-$role"
     case "$sql" in
       *" PASSWORD "*) printf 'create-password\n' >>"$TEST_STATE/actions" ;;
