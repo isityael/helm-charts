@@ -14,8 +14,9 @@ labels:
 
 steps:
   - name: test-guard
-    image: dhi.io/rust:1.100.1-debian13-dev
+    image: git.m0sh1.cc/isityael/ci-rust-zig:v1.0.2186
     environment:
+      CARGO_TARGET_DIR: /tmp/guard-tests
       RUSTFLAGS: "-Dwarnings"
     commands:
       - cargo test --manifest-path .ci/chart-version-guard/Cargo.toml --locked -j 1

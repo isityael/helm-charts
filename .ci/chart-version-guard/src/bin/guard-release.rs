@@ -7,7 +7,7 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const REPO: &str = "git.m0sh1.cc/isityael/chart-version-guard";
-const BASE: &str = "dhi.io/rust:1.100.1-debian13-dev";
+const BASE: &str = "dhi.io/git:2.47.3-debian13-dev";
 
 fn digits(value: &str) -> bool {
     !value.is_empty() && value.bytes().all(|c| c.is_ascii_digit())
@@ -82,11 +82,17 @@ fn layer() -> Result<()> {
     let binary = "target/release/chart-version-guard";
     println!(
         "{}",
-        run(binary, &["check", "--staged", "--repo", "../.."])?
+        output(
+            clean(binary)
+                .env("GIT_CONFIG_COUNT", "1")
+                .env("GIT_CONFIG_KEY_0", "safe.directory")
+                .env("GIT_CONFIG_VALUE_0", fs::canonicalize("../..")?),
+            &["check", "--staged", "--repo", "../.."]
+        )?
     );
-    let output = "layer/usr/local/bin/chart-version-guard";
-    fs::create_dir("layer")?;
-    fs::create_dir_all("layer/usr/local/bin")?;
+    let output = "target/layer/usr/local/bin/chart-version-guard";
+    fs::create_dir("target/layer")?;
+    fs::create_dir_all("target/layer/usr/local/bin")?;
     fs::copy(binary, output)?;
     run(
         "tar",
@@ -95,9 +101,9 @@ fn layer() -> Result<()> {
             "--group=0",
             "--mtime=@0",
             "-cf",
-            "guard.tar",
+            "target/guard.tar",
             "-C",
-            "layer",
+            "target/layer",
             "usr/local/bin/chart-version-guard",
         ],
     )?;
@@ -151,7 +157,7 @@ fn registry(action: &str, tag: &str) -> Result<()> {
             "--base",
             BASE,
             "--new_layer",
-            "guard.tar",
+            "target/guard.tar",
             "--new_tag",
             &target,
         ])?;
