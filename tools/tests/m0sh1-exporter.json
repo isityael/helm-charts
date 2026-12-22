@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "renders": [
+    {
+      "release": "m0sh1-exporter",
+      "chart": "charts/m0sh1-exporter",
+      "assertions": [
+        {
+          "resource": {
+            "kind": "ServiceAccount",
+            "metadata": {
+              "name": "opnsense-exporter"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/automountServiceAccountToken": false
+            }
+          }
+        },
+        {
+          "resource": {
+            "kind": "ServiceAccount",
+            "metadata": {
+              "name": "prometheus-pve-exporter"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/automountServiceAccountToken": false
+            }
+          }
+        },
+        {
+          "resource": {
+            "kind": "Deployment",
+            "metadata": {
+              "name": "opnsense-exporter"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/serviceAccountName": "opnsense-exporter",
+              "/spec/template/spec/automountServiceAccountToken": false,
+              "/spec/template/spec/enableServiceLinks": false
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "opnsense-exporter"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": true,
+                    "/securityContext/runAsUser": 65534,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ],
+                    "/securityContext/seccompProfile/type": "RuntimeDefault"
+                  }
+                }
+              }
+            ]
+          },
+          "present": [
+            "/spec/template/spec/containers/0/livenessProbe",
+            "/spec/template/spec/containers/0/readinessProbe",
+            "/spec/template/spec/containers/0/resources/requests/cpu",
+            "/spec/template/spec/containers/0/resources/requests/memory",
+            "/spec/template/spec/containers/0/resources/limits/cpu",
+            "/spec/template/spec/containers/0/resources/limits/memory"
+          ]
+        },
+        {
+          "resource": {
+            "kind": "Deployment",
+            "metadata": {
+              "name": "prometheus-snmp-exporter"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/serviceAccountName": "opnsense-exporter"
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "snmp-exporter"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": true,
+                    "/securityContext/runAsUser": 1000,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ],
+                    "/securityContext/seccompProfile/type": "RuntimeDefault"
+                  }
+                }
+              }
+            ]
+          },
+          "present": [
+            "/spec/template/spec/containers/0/livenessProbe",
+            "/spec/template/spec/containers/0/readinessProbe",
+            "/spec/template/spec/containers/0/resources/requests/cpu",
+            "/spec/template/spec/containers/0/resources/requests/memory",
+            "/spec/template/spec/containers/0/resources/limits/cpu",
+            "/spec/template/spec/containers/0/resources/limits/memory"
+          ]
+        },
+        {
+          "resource": {
+            "kind": "Deployment",
+            "metadata": {
+              "name": "prometheus-pve-exporter"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/serviceAccountName": "prometheus-pve-exporter"
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "pveexporter"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": true,
+                    "/securityContext/runAsUser": 65534,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ],
+                    "/securityContext/seccompProfile/type": "RuntimeDefault"
+                  }
+                }
+              }
+            ]
+          },
+          "present": [
+            "/spec/template/spec/containers/0/livenessProbe",
+            "/spec/template/spec/containers/0/readinessProbe",
+            "/spec/template/spec/containers/0/resources/requests/cpu",
+            "/spec/template/spec/containers/0/resources/requests/memory",
+            "/spec/template/spec/containers/0/resources/limits/cpu",
+            "/spec/template/spec/containers/0/resources/limits/memory"
+          ]
+        },
+        {
+          "resource": {
+            "kind": "Service",
+            "spec": {
+              "type": "NodePort"
+            }
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Service",
+            "spec": {
+              "type": "LoadBalancer"
+            }
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Service",
+            "spec": {
+              "type": "ExternalName"
+            }
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Ingress"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "HTTPRoute"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Route"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Role"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "RoleBinding"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "ClusterRole"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "ClusterRoleBinding"
+          },
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

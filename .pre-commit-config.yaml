@@ -3,9 +3,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^\.ci/rendered/
       - id: end-of-file-fixer
-        exclude: ^\.ci/rendered/
       - id: check-yaml
         args: [ --allow-multiple-documents ]
         exclude: ^(apps/.*/templates/|charts/.*/templates/)
@@ -36,7 +34,6 @@ repos:
     rev: v1.38.0
     hooks:
       - id: yamllint
-        exclude: ^\.ci/rendered/
         args:
           - -c
           - .yamllint.yml
@@ -44,23 +41,18 @@ repos:
 
   - repo: local
     hooks:
-      - id: csi-s3-contract
-        name: validate CSI-S3 image metadata and rendered contract
-        entry: mise run chart-ci:csi-s3
-        language: system
-        pass_filenames: false
-        files: ^(renovate\.json$|charts/csi-s3/|\.ci/tests/contracts\.rs$)
-
       - id: chart-version-bump
         name: bump owning chart version for packaged chart changes
-        entry: mise run chart-ci:bump
+        entry: infra chart bump --packaged
         language: system
         pass_filenames: false
         files: ^charts/[^/]+/
 
       - id: helm-lint
         name: helm lint (changed charts)
-        entry: mise run helm-lint -- --staged
+        entry: >-
+          bash -c 'git diff --cached --name-only --diff-filter=d -- charts |
+          cut -d/ -f1,2 | sort -u | xargs infra ci k8s-lint --skip-raw'
         language: system
         pass_filenames: false
         files: ^charts/

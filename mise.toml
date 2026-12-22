@@ -28,59 +28,32 @@ prek        = "0.6.2"
 [env]
 _.python.venv = { path = ".venv", create = true } # create the venv if it doesn't exist
 
-[tasks."chart-ci:build"]
-description = "Compile the dependency-free local chart automation tool"
-hide = true
-run = [
-  "mkdir -p .ci/bin",
-  "rustc --edition 2024 -Dwarnings -Coverflow-checks=yes .ci/chart-ci/main.rs -o .ci/bin/chart-ci",
-]
-
-[tasks."chart-ci:bump"]
-hide = true
-depends = ["chart-ci:build"]
-run = ".ci/bin/chart-ci bump"
-
 [tasks."helm:deps-update"]
 description = "Update Helm chart dependencies"
-depends = ["chart-ci:build"]
-run = ".ci/bin/chart-ci deps-update"
+run = "infra ci helm-dep-build --update --all"
 
 [tasks.helm-deps-check]
-depends = ["chart-ci:build"]
-run = ".ci/bin/chart-ci deps-check"
 description = "Verify vendored dependency versions and Helm lock consistency"
+run = "infra ci check-vendored-chart-deps"
 
 [tasks.helm-lint]
-description = "Lint and render Helm charts (all, or the charts given as arguments)"
-depends = ["chart-ci:build"]
-run = ".ci/bin/chart-ci lint"
+description = "Lint, render and validate Helm charts (all, or the charts given as arguments)"
+run = 'infra ci k8s-lint --skip-raw "$@"'
+shell = "bash -c"
 
-[tasks."chart-ci:contracts-build"]
-hide = true
-run = [
-  "mkdir -p .ci/bin",
-  "rustc --edition 2024 -Dwarnings --test .ci/tests/contracts.rs -o .ci/bin/chart-contracts",
-  "rustc --edition 2024 -Dwarnings .ci/tests/fixture.rs -o .ci/bin/chart-fixture",
-]
+[tasks.contracts]
+description = "Run the chart contract tests"
+run = "CI_PIPELINE_EVENT=manual infra ci contracts"
 
-[tasks."chart-ci:csi-s3"]
-hide = true
-depends = ["chart-ci:contracts-build"]
-run = ".ci/bin/chart-contracts --exact csi_s3 renovate_synchronizes_csi_metadata"
-
-[tasks.test-shell]
-depends = ["chart-ci:build", "chart-ci:contracts-build"]
-run = [
-  ".ci/bin/chart-ci contracts",
-  ".ci/bin/chart-contracts --test-threads=1",
-  "deno test --allow-all .ci/tests/basic-memory-mcp-shim-sessions.ts -- .ci/bin/shim.ts",
-]
-description = "Run repository contracts"
-
-[tasks.kube-linter]
-run         = "kube-linter lint .ci/rendered --config .kube-linter.yaml"
-description = "Lint rendered Kubernetes manifests with the repository policy"
+[tasks.test-shim]
+description = "Test sessions of the rendered Basic Memory shim (needs Deno 2 and yq)"
+run = """
+dir=$(mktemp -d)
+trap 'rm -r "$dir"' EXIT
+helm template basic-memory charts/basic-memory |
+  yq -e -r 'select(.kind == "ConfigMap" and .metadata.name == "basic-memory-mcp-shim") | .data["shim.ts"]' > "$dir/shim.ts"
+deno test --allow-all tools/tests/basic-memory-shim-sessions.ts -- "$dir/shim.ts"
+"""
 
 # Chart releases have independent versions and automated Forgejo tags.
 [tasks.changelog]

@@ -5,8 +5,8 @@ This repository publishes Helm charts as OCI artefacts to
 
 ## Prerequisites
 
-- Rust 1.100.1 for local validation and Deno 2 for the rendered session test
-
+- The `infra` command from [infra-cli](https://git.m0sh1.cc/isityael/infra-cli/releases),
+  and Deno 2 for the rendered session test
 - [mise](https://mise.jdx.dev/), which installs the pinned tools from `mise.toml`
   (Helm, kubeconform, kube-linter, prek and others)
 
@@ -21,24 +21,24 @@ This repository publishes Helm charts as OCI artefacts to
    On commit, prek runs the YAML and JSON checks, bumps the owning chart's
    version, and lints the charts with staged changes via `mise run helm-lint`.
 
-2. Lint and render charts, then validate the rendered manifests:
+2. Lint, render and validate charts:
 
    ```bash
    mise run helm-lint              # all charts
    mise run helm-lint charts/<x>   # one chart
-   mise run kube-linter
    ```
 
 3. Run the repository contract tests:
 
    ```bash
-   mise run test-shell
+   mise run contracts
+   mise run test-shim
    ```
 
 ## Chart changes
 
 - **Always bump the chart version** in `charts/<chart>/Chart.yaml` when you
-  change templates or values. chart-version-guard enforces it in CI.
+  change any packaged file. `infra chart check` enforces it in CI.
 - Use SemVer: patch for fixes, minor for features, major for breaking changes.
 - Commit `Chart.lock` and the vendored dependency archives under
   `charts/<chart>/charts/`. CI fails when they drift from `Chart.lock`.
@@ -51,13 +51,12 @@ This repository publishes Helm charts as OCI artefacts to
 Woodpecker `build` runs on pull requests and on pushes to `main`. Pull requests
 only lint and test the charts they touch, unless they change shared CI inputs.
 
-- Renovate Helm authentication tests
-- chart-version-guard
-- Repository contract tests (`.ci/tests/`)
+- Chart versions
+- Contract tests (`tools/ci/contracts.json`)
 - Helm dependency drift, `helm lint --with-subcharts` and rendering
   (`mise run helm-lint`)
 - kubeconform, with CRD schemas from the datreeio catalog
-- kube-linter (`.kube-linter.yaml`)
+- kube-linter (`tools/ci/kube-linter.yaml`)
 
 ## Release process
 

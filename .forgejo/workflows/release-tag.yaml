@@ -4,11 +4,15 @@ on:
     branches: [main]
     paths: [charts/**, .forgejo/workflows/release-tag.yaml]
   workflow_dispatch:
+# A cancelled run would leave its charts without a tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     if: github.ref == 'refs/heads/main' && github.repository == 'isityael/helm-charts'
     runs-on: ubuntu-latest
-    container: git.m0sh1.cc/isityael/chart-ci:v1.0.2567
+    container: git.m0sh1.cc/isityael/ci-release-tools:v1.0.2317
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -16,8 +20,5 @@ jobs:
       - name: Tag each changed published chart
         env:
           BEFORE_SHA: ${{ github.event.before }}
-          EVENT_NAME: ${{ github.event_name }}
-          FORGEJO_API_URL: ${{ github.server_url }}/api/v1
-          FORGEJO_REPOSITORY: ${{ github.repository }}
           FORGEJO_TOKEN: ${{ github.token }}
-        run: chart-ci tag
+        run: infra release tag-charts --after build,release-all

@@ -43,8 +43,6 @@ Forgejo Actions (`.forgejo/workflows/release-tag.yaml`) then tags each
 published version as `<chart>-v<version>`. It first waits for both Woodpecker
 pipelines to succeed on that commit.
 
-The publish script records pushed immutable OCI digest references in `.ci/published-oci-refs.txt`. If `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD` are present in the script environment, those digest references are signed with `cosign sign --key env://COSIGN_PRIVATE_KEY`.
-
 ### Artifact Hub OCI metadata
 
 The release pipeline also publishes repository metadata to the `artifacthub.io`
@@ -64,19 +62,20 @@ Verified Publisher status is needed; never reuse the legacy HTTP repository ID.
 
 ## Development
 
+The tasks need the `infra` command from
+[infra-cli](https://git.m0sh1.cc/isityael/infra-cli/releases).
+
 ```bash
 # Install the prek hooks (YAML checks, chart version bump, Helm lint)
 mise run hooks-install
 
-# Lint and render all charts, or only the ones given
+# Lint, render and validate all charts, or only the ones given
 mise run helm-lint
 mise run helm-lint charts/<chart-name>
 
-# Validate the rendered manifests in .ci/rendered
-mise run kube-linter
-
-# Run the repository contract tests
-mise run test-shell
+# Run the chart contract tests
+mise run contracts
+mise run test-shim
 ```
 
 ## Licence

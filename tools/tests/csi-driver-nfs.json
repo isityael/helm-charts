@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "renders": [
+    {
+      "release": "csi-driver-nfs",
+      "chart": "charts/csi-driver-nfs",
+      "set": {
+        "externalSnapshotter.enabled": true,
+        "externalSnapshotter.customResourceDefinitions.enabled": false
+      },
+      "assertions": [
+        {
+          "resource": {
+            "kind": "ServiceAccount",
+            "metadata": {
+              "name": "csi-nfs-controller-sa"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/automountServiceAccountToken": false
+            }
+          }
+        },
+        {
+          "resource": {
+            "kind": "ServiceAccount",
+            "metadata": {
+              "name": "csi-nfs-node-sa"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/automountServiceAccountToken": false
+            }
+          }
+        },
+        {
+          "resource": {
+            "kind": "ServiceAccount",
+            "metadata": {
+              "name": "snapshot-controller"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/automountServiceAccountToken": false
+            }
+          }
+        },
+        {
+          "resource": {
+            "kind": "Deployment",
+            "metadata": {
+              "name": "csi-nfs-controller"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/automountServiceAccountToken": false
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/volumes",
+                "select": {
+                  "name": "kube-api-access"
+                },
+                "count": 1,
+                "fields": {
+                  "lists": [
+                    {
+                      "path": "/projected/sources",
+                      "select": {
+                        "serviceAccountToken": {
+                          "path": "token"
+                        }
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/serviceAccountToken/path": "token"
+                        }
+                      }
+                    },
+                    {
+                      "path": "/projected/sources",
+                      "select": {
+                        "configMap": {
+                          "items": [
+                            {
+                              "path": "ca.crt"
+                            }
+                          ]
+                        }
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/configMap/name": "kube-root-ca.crt"
+                        }
+                      }
+                    },
+                    {
+                      "path": "/projected/sources",
+                      "select": {
+                        "downwardAPI": {
+                          "items": [
+                            {
+                              "path": "namespace"
+                            }
+                          ]
+                        }
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/downwardAPI/items/0/path": "namespace"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "csi-provisioner"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": false,
+                    "/securityContext/runAsUser": 0,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ]
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "kube-api-access"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                          "/readOnly": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "csi-resizer"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": false,
+                    "/securityContext/runAsUser": 0,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ]
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "kube-api-access"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                          "/readOnly": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "csi-snapshotter"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": false,
+                    "/securityContext/runAsUser": 0,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ]
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "kube-api-access"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                          "/readOnly": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "liveness-probe"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": false,
+                    "/securityContext/runAsUser": 0,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ]
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "kube-api-access"
+                      },
+                      "count": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "nfs"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/livenessProbe/httpGet/path": "/healthz",
+                    "/securityContext/privileged": true
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "kube-api-access"
+                      },
+                      "count": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "resource": {
+            "kind": "DaemonSet",
+            "metadata": {
+              "name": "csi-nfs-node"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/automountServiceAccountToken": false
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "liveness-probe"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": false,
+                    "/securityContext/runAsUser": 0,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ]
+                  }
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "node-driver-registrar"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": false,
+                    "/securityContext/runAsUser": 0,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ],
+                    "/livenessProbe/httpGet/path": "/healthz"
+                  }
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "nfs"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/livenessProbe/httpGet/path": "/healthz",
+                    "/securityContext/privileged": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "resource": {
+            "kind": "Deployment",
+            "metadata": {
+              "name": "snapshot-controller"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/automountServiceAccountToken": false
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/volumes",
+                "select": {
+                  "name": "kube-api-access"
+                },
+                "count": 1,
+                "fields": {
+                  "lists": [
+                    {
+                      "path": "/projected/sources",
+                      "select": {
+                        "serviceAccountToken": {
+                          "path": "token"
+                        }
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/serviceAccountToken/path": "token"
+                        }
+                      }
+                    },
+                    {
+                      "path": "/projected/sources",
+                      "select": {
+                        "configMap": {
+                          "items": [
+                            {
+                              "path": "ca.crt"
+                            }
+                          ]
+                        }
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/configMap/name": "kube-root-ca.crt"
+                        }
+                      }
+                    },
+                    {
+                      "path": "/projected/sources",
+                      "select": {
+                        "downwardAPI": {
+                          "items": [
+                            {
+                              "path": "namespace"
+                            }
+                          ]
+                        }
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/downwardAPI/items/0/path": "namespace"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "snapshot-controller"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/securityContext/allowPrivilegeEscalation": false,
+                    "/securityContext/readOnlyRootFilesystem": true,
+                    "/securityContext/runAsNonRoot": true,
+                    "/securityContext/runAsUser": 65532,
+                    "/securityContext/capabilities/drop": [
+                      "ALL"
+                    ]
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "kube-api-access"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                          "/readOnly": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

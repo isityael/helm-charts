@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "overlays": [
+    {
+      "file": "charts/csi-s3/values.yaml",
+      "appVersionAt": "/maintainedImage/tag"
+    }
+  ],
+  "renders": [
+    {
+      "release": "csi-s3",
+      "chart": "charts/csi-s3",
+      "assertions": [
+        {
+          "resource": {
+            "kind": "DaemonSet"
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/template/spec/automountServiceAccountToken": false
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "csi-s3"
+                },
+                "count": 1,
+                "fields": {
+                  "strings": {
+                    "/image": {
+                      "prefix": "git.m0sh1.cc/isityael/csi-s3-driver:v"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "resource": {
+            "kind": "StatefulSet"
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/serviceName": "csi-provisioner-s3"
+            },
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "csi-s3"
+                },
+                "count": 1,
+                "fields": {
+                  "strings": {
+                    "/image": {
+                      "prefix": "git.m0sh1.cc/isityael/csi-s3-driver:v"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "resource": {
+            "kind": "ClusterRole",
+            "metadata": {
+              "name": "csi-s3-external-provisioner-runner"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "lists": [
+              {
+                "path": "/rules",
+                "select": {
+                  "resources": [
+                    "secrets"
+                  ]
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/verbs": [
+                      "get"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "resource": {
+            "kind": "Service",
+            "metadata": {
+              "name": "csi-provisioner-s3"
+            }
+          },
+          "count": 1
+        },
+        {
+          "resource": {
+            "kind": "Service",
+            "metadata": {
+              "name": "csi-s3-provisioner"
+            }
+          },
+          "count": 1
+        },
+        {
+          "resource": {
+            "kind": "ServiceAccount",
+            "metadata": {
+              "name": "csi-s3"
+            }
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/automountServiceAccountToken": false
+            }
+          }
+        },
+        {
+          "resource": {
+            "kind": "ClusterRole",
+            "metadata": {
+              "name": "csi-s3"
+            }
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "ClusterRoleBinding",
+            "metadata": {
+              "name": "csi-s3"
+            }
+          },
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

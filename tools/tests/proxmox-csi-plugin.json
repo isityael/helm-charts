@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "renders": [
+    {
+      "release": "proxmox-csi-plugin",
+      "chart": "charts/proxmox-csi-plugin",
+      "assertions": [
+        {
+          "resource": {
+            "kind": "Secret"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Deployment"
+          },
+          "count": 1,
+          "fields": {
+            "lists": [
+              {
+                "path": "/spec/template/spec/volumes",
+                "select": {
+                  "name": "cloud-config"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/emptyDir": {}
+                  },
+                  "absent": [
+                    "/secret"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "release": "proxmox-csi-plugin",
+      "chart": "charts/proxmox-csi-plugin",
+      "set": {
+        "existingConfigSecret": "proxmox-csi-config",
+        "existingConfigSecretKey": "cloud-config.yaml"
+      },
+      "assertions": [
+        {
+          "resource": {
+            "kind": "Secret"
+          },
+          "count": 0
+        },
+        {
+          "resource": {
+            "kind": "Deployment"
+          },
+          "count": 1,
+          "fields": {
+            "lists": [
+              {
+                "path": "/spec/template/spec/volumes",
+                "select": {
+                  "name": "cloud-config"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/secret/secretName": "proxmox-csi-config",
+                    "/secret/items/0/key": "cloud-config.yaml"
+                  }
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "proxmox-csi-plugin-controller"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/livenessProbe/httpGet/path": "/healthz",
+                    "/livenessProbe/httpGet/port": "healthz"
+                  },
+                  "lists": [
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "cloud-config"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/readOnly": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "liveness-probe"
+                },
+                "count": 1,
+                "fields": {
+                  "flags": {
+                    "/args": {
+                      "--health-port": [
+                        "--health-port=9808"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "resource": {
+            "kind": "DaemonSet"
+          },
+          "count": 1,
+          "fields": {
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "proxmox-csi-plugin-node"
+                },
+                "count": 1,
+                "fields": {
+                  "exact": {
+                    "/livenessProbe/httpGet/path": "/healthz",
+                    "/livenessProbe/httpGet/port": "healthz"
+                  }
+                }
+              },
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "liveness-probe"
+                },
+                "count": 1,
+                "fields": {
+                  "flags": {
+                    "/args": {
+                      "--health-port": [
+                        "--health-port=9808"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "release": "proxmox-csi-plugin",
+      "chart": "charts/proxmox-csi-plugin",
+      "set": {
+        "config.clusters": [
+          {
+            "url": "https://proxmox.example.test:8006/api2/json",
+            "token_id": "automation@pve!csi",
+            "token_secret": "inline",
+            "region": "lab"
+          }
+        ]
+      },
+      "reject": "/config/clusters"
+    }
+  ]
+}

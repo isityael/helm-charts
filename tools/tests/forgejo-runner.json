@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "renders": [
+    {
+      "release": "forgejo-runner",
+      "chart": "charts/forgejo-runner",
+      "set": {
+        "registryAuthSecret": "registry-auth"
+      },
+      "assertions": [
+        {
+          "resource": {
+            "kind": "Deployment"
+          },
+          "count": 1,
+          "fields": {
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "runner"
+                },
+                "count": 1,
+                "fields": {
+                  "lists": [
+                    {
+                      "path": "/env",
+                      "select": {
+                        "name": "DOCKER_CONFIG"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/value": "/root/.docker"
+                        }
+                      }
+                    },
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "registry-auth"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/mountPath": "/root/.docker/config.json"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "release": "forgejo-runner",
+      "chart": "charts/forgejo-runner",
+      "set": {
+        "registryAuthSecret": "registry-auth",
+        "runner.extraEnv": [
+          {
+            "name": "DOCKER_CONFIG",
+            "value": "/custom/docker"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "resource": {
+            "kind": "Deployment"
+          },
+          "count": 1,
+          "fields": {
+            "lists": [
+              {
+                "path": "/spec/template/spec/containers",
+                "select": {
+                  "name": "runner"
+                },
+                "count": 1,
+                "fields": {
+                  "lists": [
+                    {
+                      "path": "/env",
+                      "select": {
+                        "name": "DOCKER_CONFIG"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/value": "/custom/docker"
+                        }
+                      }
+                    },
+                    {
+                      "path": "/volumeMounts",
+                      "select": {
+                        "name": "registry-auth"
+                      },
+                      "count": 1,
+                      "fields": {
+                        "exact": {
+                          "/mountPath": "/custom/docker/config.json"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "release": "forgejo-runner",
+      "chart": "charts/forgejo-runner",
+      "set": {
+        "replicaCount": 0
+      },
+      "assertions": [
+        {
+          "resource": {
+            "kind": "Deployment"
+          },
+          "count": 1,
+          "fields": {
+            "exact": {
+              "/spec/replicas": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

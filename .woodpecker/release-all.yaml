@@ -1,5 +1,4 @@
-# Protected publishing uses only the tested, released CLI and the upstream
-# ORAS distribution. Each step receives only its own required credentials.
+# Publishes each chart version that Forgejo does not have yet.
 when:
   - event: manual
     branch: main
@@ -20,20 +19,53 @@ labels:
   workload: light
 
 steps:
-  - name: prepare-chart-ci
-    image: &chart-ci git.m0sh1.cc/isityael/chart-ci:v1.0.2567
-    entrypoint: ["cp", "/usr/local/bin/chart-ci", ".ci/chart-ci-static"]
-
   - name: publish-oci
-    image: *chart-ci
+    image: dhi.io/helm:4.3.3-debian13-dev
     environment: &registry
+      REGISTRY: git.m0sh1.cc/isityael/charts
       FORGEJO_PACKAGE_USERNAME:
         from_secret: forgejo_package_username
       FORGEJO_PACKAGE_TOKEN:
         from_secret: forgejo_package_token
-    entrypoint: ["/usr/local/bin/chart-ci", "publish"]
+    commands:
+      - >-
+        printf %s "$FORGEJO_PACKAGE_TOKEN" |
+        helm registry login git.m0sh1.cc --username "$FORGEJO_PACKAGE_USERNAME" --password-stdin
+      - unset FORGEJO_PACKAGE_TOKEN
+      - |
+        for chart in charts/*/; do
+          name=$(basename "$chart")
+          version=$(sed -n 's/^version: *"\{0,1\}\([^" ]*\).*/\1/p' "$chart/Chart.yaml")
+          if error=$(helm show chart "oci://$REGISTRY/$name" --version "$version" 2>&1 >/dev/null); then
+            echo "$name $version is already published"
+            continue
+          fi
+          # Only a missing version may be published. Any other error stops here.
+          case "$error" in
+            *"not found"* | *"404 Not Found"* | *MANIFEST_UNKNOWN* | *NAME_UNKNOWN*) ;;
+            *) echo "$error" >&2; exit 1 ;;
+          esac
+          helm package "$chart" --destination /tmp/packages
+          helm push "/tmp/packages/$name-$version.tgz" "oci://$REGISTRY"
+        done
 
+  # The repositoryID belongs to the old HTTP repository, so only the owners
+  # are published for OCI charts.
   - name: publish-artifacthub
     image: ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
     environment: *registry
-    entrypoint: [".ci/chart-ci-static", "artifacthub"]
+    commands:
+      - >-
+        printf %s "$FORGEJO_PACKAGE_TOKEN" |
+        oras login git.m0sh1.cc --username "$FORGEJO_PACKAGE_USERNAME" --password-stdin
+      - unset FORGEJO_PACKAGE_TOKEN
+      - sed -n '/^owners:/,$p' artifacthub-repo.yml > owners.yml
+      - grep -q 'email:' owners.yml
+      - |
+        for chart in charts/*/; do
+          name=$(basename "$chart")
+          [ "$name" = kded-catalog ] && continue
+          oras push "$REGISTRY/$name:artifacthub.io" \
+            --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+            owners.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml
+        done

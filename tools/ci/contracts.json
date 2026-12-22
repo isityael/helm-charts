@@ -1,0 +1,74 @@
+{
+  "charts/kded-catalog/ci/test_contract.py": {
+    "inputs": [
+      "charts/kded-catalog"
+    ],
+    "charts": [
+      "charts/kded-catalog"
+    ],
+    "parallelSafe": true
+  },
+  "charts/valkey-ha/ci/test_readiness.py": {
+    "inputs": [
+      "charts/valkey-ha"
+    ],
+    "charts": [
+      "charts/valkey-ha"
+    ],
+    "parallelSafe": true
+  },
+  "tools/tests/csi-driver-nfs.json": {
+    "inputs": [
+      "charts/csi-driver-nfs"
+    ],
+    "charts": [
+      "charts/csi-driver-nfs"
+    ],
+    "parallelSafe": true
+  },
+  "tools/tests/csi-s3.json": {
+    "inputs": [
+      "charts/csi-s3"
+    ],
+    "charts": [
+      "charts/csi-s3"
+    ],
+    "parallelSafe": true
+  },
+  "tools/tests/forgejo-runner.json": {
+    "inputs": [
+      "charts/forgejo-runner"
+    ],
+    "charts": [
+      "charts/forgejo-runner"
+    ],
+    "parallelSafe": true
+  },
+  "tools/tests/m0sh1-exporter.json": {
+    "inputs": [
+      "charts/m0sh1-exporter"
+    ],
+    "charts": [
+      "charts/m0sh1-exporter"
+    ],
+    "parallelSafe": true
+  },
+  "tools/tests/proxmox-csi-plugin.json": {
+    "inputs": [
+      "charts/proxmox-csi-plugin"
+    ],
+    "charts": [
+      "charts/proxmox-csi-plugin"
+    ],
+    "parallelSafe": true
+  },
+  "tools/tests/test-cnpg-stack.sh": {
+    "inputs": [
+      "charts/cnpg-stack"
+    ],
+    "charts": [
+      "charts/cnpg-stack"
+    ],
+    "parallelSafe": true
+  }
+}
