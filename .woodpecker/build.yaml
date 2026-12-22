@@ -8,6 +8,10 @@ when:
   - event: push
     branch: main
 
+# The unprivileged steps run sequentially within a single light slot.
+labels:
+  workload: light
+
 steps:
   # Runs first, on a clean checkout, before helm-lint writes .ci/rendered.
   - name: gitleaks
@@ -36,12 +40,16 @@ steps:
       - >-
         rustc --edition 2024 -Dwarnings --target=x86_64-unknown-linux-musl --sysroot=/opt/rz/musl
         -Clinker=musl-gcc -Coverflow-checks=yes -Copt-level=s .ci/chart-ci/main.rs -o .ci/bin/chart-ci
+      - >-
+        rustc --edition 2024 -Dwarnings --target=x86_64-unknown-linux-musl --sysroot=/opt/rz/musl
+        -Clinker=musl-gcc --test .ci/tests/contracts.rs -o .ci/bin/chart-contracts
 
   - name: repository-contracts
     image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2215
     commands:
       - infra-native ci migration-check --baseline .ci/migration-baseline.json
       - .ci/bin/chart-ci contracts
+      - .ci/bin/chart-contracts --test-threads=1
 
   - name: basic-memory-sessions
     image: dhi.io/deno:2.9.8-debian13

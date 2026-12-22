@@ -56,10 +56,23 @@ description = "Lint and render Helm charts (all, or the charts given as argument
 depends = ["chart-ci:build"]
 run = ".ci/bin/chart-ci lint"
 
+[tasks."chart-ci:contracts-build"]
+hide = true
+run = [
+  "mkdir -p .ci/bin",
+  "rustc --edition 2024 -Dwarnings --test .ci/tests/contracts.rs -o .ci/bin/chart-contracts",
+]
+
+[tasks."chart-ci:csi-s3"]
+hide = true
+depends = ["chart-ci:contracts-build"]
+run = ".ci/bin/chart-contracts --exact csi_s3"
+
 [tasks.test-shell]
-depends = ["chart-ci:build"]
+depends = ["chart-ci:build", "chart-ci:contracts-build"]
 run = [
   ".ci/bin/chart-ci contracts",
+  ".ci/bin/chart-contracts --test-threads=1",
   "deno test --allow-all .ci/tests/basic-memory-mcp-shim-sessions.ts -- .ci/bin/shim.ts",
 ]
 description = "Run repository contracts"

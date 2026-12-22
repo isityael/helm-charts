@@ -1,30 +1,14 @@
 {
-  ".ci/install-oras.sh":
-    "2f71fe75122eb124881f6d532cce4ba41f1c6f04c7c6f95e0373fef09cd14748",
-  ".ci/publish-artifacthub-metadata.sh":
-    "ad3cd3eb8304f39bfe929d053c0c87a57d5bdcc1a64cc70d1b2ceb76af301e80",
-  ".ci/publish-oci.sh":
-    "7b46282f21dbd5ca2e80ef42ac162f173437bdcc7457785219321543082878cc",
   ".ci/tests/chart-version-bump.sh":
     "4e06a0ad46e077795061e9cf2d5898b06c47b824f8ea423b49f6f881fb0fa367",
   ".ci/tests/cnpg-stack-contract.sh":
     "bf819f6a30b62b89584b63edc42e149d92e2154905d4f83978e6d74a5e0b8f59",
-  ".ci/tests/csi-driver-nfs-security-contract.sh":
-    "789f44d4da87d205b90bdbf7644a4742e153dac1cac2d8f3f1ff167d58262769",
-  ".ci/tests/csi-s3-contract.sh":
-    "2f1897ccc7ef1f6b82a79e46cee679200250d37e0416989cd4e41e89ecd0cb3f",
-  ".ci/tests/forgejo-runner-contract.sh":
-    "f345a22e79d486c205d64d35529839d84f5328f4224ed12c15c340698ad3a96e",
   ".ci/tests/helm-dependency-guard.sh":
     "508dda4cfb51fc88e9d3dad7610bfacbd88264a281f0523a7af02e33fba40545",
   ".ci/tests/helm-deps-update.sh":
     "0e8fd1247ebe75505f4491395f54beb0ffdf2fd636fb54b34934acd0038f0bd5",
   ".ci/tests/helm-lint.sh":
     "6789bdc6556a011006f97b1b4a4f8b6050457fab69d23abdd02f10df8a583b76",
-  ".ci/tests/m0sh1-exporter-security-contract.sh":
-    "d3b92ce3416250b2812b0b2eef462674c2b18a27846cf491ac6a8f4f16483b03",
-  ".ci/tests/proxmox-csi-plugin-hardening-contract.sh":
-    "3b71d92293e934244c328897dfaf8217673e4fb3467c795b760692d056f411b3",
   ".ci/tests/publish-artifacthub-metadata.sh":
     "0a42ef363b530accf76f41c6b45e884d302b611b761e6cd0b2a3b032c1029480",
   ".ci/tests/publish-oci-signing.sh":
@@ -33,10 +17,6 @@
     "b503064196a8a4356b173841a19d5de95136da6efbc46970ca01e9a5683aa8bb",
   ".ci/tests/valkey-ha-readiness.sh":
     "f97af66f8a9e2c1028c00b223d9ae940e633de3ef59f631885b140ca3ab29f8e",
-  ".ci/tests/woodpecker-release-gate.sh":
-    "40bb4560fce63655162d3e122e60c61e3de8737d31a9e657e560485be7a34f93",
-  ".forgejo/workflows/release-tag.yaml":
-    "570c1dfff4ac55d3b0946101dd8e0eb825d2bdfdae35eb1006a2f19f2da1da2a",
   "charts/basic-memory/templates/deployment.yaml":
     "dbc548b8c3d5c5b3ba9dc02d5f28c25edc4ac638da9e1d1c621705a5952d04f1",
   "charts/cnpg-stack/templates/init-roles-job.yaml":
@@ -74,7 +54,5 @@
   "charts/valkey-official/templates/tests/auth.yaml":
     "70be7bd796bbe9bf4b7940df934b2aa2a93e94792c8983d3f7b078312e0a480c",
   "cliff.toml":
-    "3381cdefb5949187d14898875f6cc86267bbf02d1701a31bc5df454311c9d0c6",
-  "hack/wait-for-woodpecker-success.sh":
-    "4c1a633ec9f6b54cb8775f2de6aba8c3b462f16cf8163a429c7e02f2ed0a3aaa"
+    "3381cdefb5949187d14898875f6cc86267bbf02d1701a31bc5df454311c9d0c6"
 }
