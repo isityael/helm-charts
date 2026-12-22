@@ -19,11 +19,6 @@ steps:
     commands:
       - gitleaks detect --source . --no-git --config .gitleaks.toml
 
-  - name: renovate-helm-auth
-    image: dhi.io/node:26.15.1-alpine3.24-dev
-    commands:
-      - node --test .ci/tests/renovate-helm-dependency-update.mjs
-
   - name: chart-version-guard
     image: git.m0sh1.cc/isityael/chart-version-guard:v0.1.0-ym.32
     entrypoint: ["/usr/local/bin/chart-version-guard", "check", "--ci", "woodpecker", "--repo", "."]

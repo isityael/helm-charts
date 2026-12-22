@@ -1,12 +1,8 @@
 {
-  ".ci/renovate-helm-dependency-update.mjs":
-    "42e319a8f82807ae462aca1d3a7476281b938cb60f4b139919aabfa8f8c6aae6",
   ".ci/tests/basic-memory-mcp-shim-sessions.ts":
     "1dd12d2a81ddf04de8f63be5318e7d2a2ecff569fb37e7fc12161c279ebc0db1",
   ".ci/tests/cnpg-stack-contract.sh":
     "bf819f6a30b62b89584b63edc42e149d92e2154905d4f83978e6d74a5e0b8f59",
-  ".ci/tests/renovate-helm-dependency-update.mjs":
-    "1f46ca2ea020d38469acfd9501cdbe7a20235820d2ec4ed022b9441bf7d7139c",
   ".ci/tests/valkey-ha-readiness.sh":
     "f97af66f8a9e2c1028c00b223d9ae940e633de3ef59f631885b140ca3ab29f8e",
   "charts/basic-memory/templates/deployment.yaml":

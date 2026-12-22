@@ -101,7 +101,7 @@
       ],
       "postUpgradeTasks": {
         "commands": [
-          "node .ci/renovate-helm-dependency-update.mjs {{{packageFileDir}}}"
+          "env -u FORGEJO_TOKEN -u RENOVATE_TOKEN -u RENOVATE_SECRETS -u GIT_CONFIG_COUNT -u GIT_CONFIG_VALUE_0 /usr/local/bin/infra-native ci renovate helm-dependency-update {{{packageFileDir}}}"
         ],
         "fileFilters": [
           "charts/*/Chart.lock",
@@ -185,7 +185,7 @@
       "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-yael\\.(?<build>\\d+)$",
       "postUpgradeTasks": {
         "commands": [
-          "node .ci/renovate-helm-dependency-update.mjs charts/csi-s3"
+          "env -u FORGEJO_TOKEN -u RENOVATE_TOKEN -u RENOVATE_SECRETS -u GIT_CONFIG_COUNT -u GIT_CONFIG_VALUE_0 /usr/local/bin/infra-native ci renovate helm-dependency-update charts/csi-s3"
         ],
         "fileFilters": [
           "charts/csi-s3/**"

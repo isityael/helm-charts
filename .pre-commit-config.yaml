@@ -49,14 +49,7 @@ repos:
         entry: mise run chart-ci:csi-s3
         language: system
         pass_filenames: false
-        files: ^(charts/csi-s3/|\.ci/(renovate-helm-dependency-update\.mjs|tests/contracts\.rs)$)
-
-      - id: renovate-helm-auth
-        name: test Renovate metadata synchronization against the chart schema
-        entry: node --test .ci/tests/renovate-helm-dependency-update.mjs
-        language: system
-        pass_filenames: false
-        files: ^(renovate\.json$|charts/csi-s3/|\.ci/(renovate-helm-dependency-update\.mjs|tests/renovate-helm-dependency-update\.mjs)$)
+        files: ^(renovate\.json$|charts/csi-s3/|\.ci/tests/contracts\.rs$)
 
       - id: chart-version-bump
         name: bump owning chart version for packaged chart changes

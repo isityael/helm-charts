@@ -67,7 +67,7 @@ run = [
 [tasks."chart-ci:csi-s3"]
 hide = true
 depends = ["chart-ci:contracts-build"]
-run = ".ci/bin/chart-contracts --exact csi_s3"
+run = ".ci/bin/chart-contracts --exact csi_s3 renovate_synchronizes_csi_metadata"
 
 [tasks.test-shell]
 depends = ["chart-ci:build", "chart-ci:contracts-build"]

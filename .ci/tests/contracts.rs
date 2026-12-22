@@ -383,6 +383,36 @@ fn nfs_security() {
 }
 
 #[test]
+fn renovate_synchronizes_csi_metadata() {
+    let config = Manifest(fs::read_to_string("renovate.json").unwrap());
+    let schema = Manifest(fs::read_to_string("charts/csi-s3/values.schema.json").unwrap());
+    let repository = schema.query(".properties.maintainedImage.properties.repository.const");
+    assert!(
+        repository.starts_with("git.m0sh1.cc/isityael/"),
+        "{repository}"
+    );
+    let native = "env -u FORGEJO_TOKEN -u RENOVATE_TOKEN -u RENOVATE_SECRETS -u GIT_CONFIG_COUNT -u GIT_CONFIG_VALUE_0 /usr/local/bin/infra-native ci renovate helm-dependency-update ";
+    // Image updates must synchronize metadata for the schema's current registry,
+    // and Renovate must keep the resulting Chart.yaml and README.md.
+    config.check(
+        &format!(
+            r#"[.packageRules[] | select(.matchManagers // [] | contains(["helm-values"])) | select(.matchFileNames // [] | contains(["charts/csi-s3/values.yaml"])) | select([(.matchPackageNames // [])[] | select(. == "{repository}")] | length > 0) | .postUpgradeTasks | select((.commands | length) == 1 and .commands[0] == "{native}charts/csi-s3") | .fileFilters[] | select(. == "charts/csi-s3/**")] | length"#
+        ),
+        "1",
+    );
+    config.check(
+        &format!(
+            r#"[.packageRules[] | select(.matchManagers // [] | contains(["helmv3"])) | .postUpgradeTasks.commands // [] | .[] | select(. == "{native}{{{{{{packageFileDir}}}}}}")] | length"#
+        ),
+        "1",
+    );
+    config.check(
+        r#"[.. | select(tag == "!!map" and has("postUpgradeTasks")) | .postUpgradeTasks.commands[] | select(test("infra-native ci renovate helm-dependency-update ") | not)] | length"#,
+        "0",
+    );
+}
+
+#[test]
 fn release_gate() {
     let build = Manifest(fs::read_to_string(".woodpecker/build.yaml").unwrap());
     let release = Manifest(fs::read_to_string(".woodpecker/release-all.yaml").unwrap());
