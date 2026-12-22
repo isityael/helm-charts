@@ -1,0 +1,31 @@
+# A signed release record selects the verified candidate digest.
+when:
+  - event: push
+    branch: main
+    path:
+      include:
+        - .ci/chart-ci/RELEASE
+
+labels:
+  workload: light
+
+steps:
+  - name: prepare-output
+    image: dhi.io/git:2.47.3-debian13-dev
+    entrypoint: ["install", "-d", "-o", "65532", "-g", "65532", ".ci/bin"]
+
+  - name: build-promotion-tool
+    image: git.m0sh1.cc/isityael/ci-rust-zig:v1.0.2186
+    commands:
+      - rustc --edition 2024 -Dwarnings --test .ci/chart-ci/main.rs -o /tmp/chart-tests
+      - /tmp/chart-tests
+      - rustc --edition 2024 -Dwarnings -Coverflow-checks=yes .ci/chart-ci/main.rs -o .ci/bin/promote
+
+  - name: promote-chart-ci
+    image: dhi.io/crane:0.22.1-debian13-dev
+    environment:
+      REGISTRY_USERNAME:
+        from_secret: forgejo_package_username
+      REGISTRY_PASSWORD:
+        from_secret: forgejo_package_token
+    entrypoint: [".ci/bin/promote", "image", "promote"]
