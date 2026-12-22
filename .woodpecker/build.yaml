@@ -21,16 +21,15 @@ steps:
       - node --test .ci/tests/renovate-helm-dependency-update.mjs
 
   - name: chart-version-guard
-    image: git.m0sh1.cc/isityael/chart-version-guard:v0.1.0-ym.24
-    commands:
-      - chart-version-guard check --ci woodpecker --repo .
+    image: git.m0sh1.cc/isityael/chart-version-guard:v0.1.0-ym.31
+    entrypoint: ["/usr/local/bin/chart-version-guard", "check", "--ci", "woodpecker", "--repo", "."]
 
   - name: repository-contracts
     # harbor.m0sh1.cc/apps/* is disabled for Renovate in the shared base preset
     # ("Ignore self-built images"), so the previous ci-contract-* pin could
     # never be updated. Track the released tag that infra also runs; jq and
     # python3 ship in the image, so only the genuinely absent tools are added.
-    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2195
+    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2215
     commands:
       - apk add --no-cache deno perl perl-utils ripgrep
       - bash .ci/test-shell.sh

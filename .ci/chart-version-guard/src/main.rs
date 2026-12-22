@@ -1,4 +1,5 @@
 mod guard;
+mod infra;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use guard::{Result, display, git};
@@ -46,7 +47,7 @@ struct Options {
     head: String,
     #[arg(long)]
     ignore: Vec<String>,
-    #[arg(long,value_parser=["woodpecker"])]
+    #[arg(long,value_parser=["woodpecker", "infra"])]
     ci: Option<String>,
 }
 
@@ -79,8 +80,13 @@ fn run() -> Result<bool> {
         } => (options, staged, Some(format), false),
         Action::Bump { options, write } => (options, false, None, write),
     };
-    let var = |name| env::var(name).unwrap_or_default();
-    let base = if opts.ci.is_some() {
+    let var = |name: &str| env::var(name).unwrap_or_default();
+    let base = if opts.ci.as_deref() == Some("infra") {
+        if staged || opts.base.is_some() || opts.head != "HEAD" || format.is_none() {
+            return Err("infra mode checks the checked-out HEAD and selects its own base".into());
+        }
+        infra::base(&opts.repo, &var)?
+    } else if opts.ci.is_some() {
         let Some((base, target)) = woodpecker(
             &var("CI_PIPELINE_EVENT"),
             &var("CI_COMMIT_TARGET_BRANCH"),
