@@ -21,7 +21,7 @@ labels:
 
 steps:
   - name: prepare-chart-ci
-    image: &chart-ci git.m0sh1.cc/isityael/chart-ci:v1.0.2564
+    image: &chart-ci git.m0sh1.cc/isityael/chart-ci:v1.0.2567
     entrypoint: ["cp", "/usr/local/bin/chart-ci", ".ci/chart-ci-static"]
 
   - name: publish-oci
@@ -34,6 +34,6 @@ steps:
     entrypoint: ["/usr/local/bin/chart-ci", "publish"]
 
   - name: publish-artifacthub
-    image: ghcr.io/oras-project/oras:v1.3.3@sha256:a4c54befd87d0366e0ba3ac3a9536a5288c8a3735acd3b635cdace59a2c559c8
+    image: ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
     environment: *registry
     entrypoint: [".ci/chart-ci-static", "artifacthub"]

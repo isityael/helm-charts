@@ -50,7 +50,7 @@ steps:
       - .ci/bin/chart-contracts --test-threads=1
 
   - name: basic-memory-sessions
-    image: dhi.io/deno:2.9.8-debian13
+    image: dhi.io/deno:2.9.9-debian13
     environment:
       DENO_DIR: /tmp/deno
     entrypoint:
