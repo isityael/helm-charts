@@ -48,7 +48,7 @@ steps:
         -Clinker=musl-gcc .ci/tests/fixture.rs -o .ci/bin/chart-fixture
 
   - name: repository-contracts
-    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2215
+    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2247
     commands:
       - infra-native ci migration-check --baseline .ci/migration-baseline.json
       - .ci/bin/chart-ci contracts
