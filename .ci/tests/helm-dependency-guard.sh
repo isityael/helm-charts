@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-script="${repo_root}/.ci/check-helm-dependencies.sh"
+script="${repo_root}/.ci/bin/chart-ci"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}" /tmp/helm-dependency-guard.out' EXIT
@@ -120,7 +120,7 @@ test_fails_on_wrong_dependency_status() {
   setup_repo "$workdir" demo
   write_fake_helm "$bindir" "wrong version"
 
-  if (cd "$workdir" && PATH="$bindir:$PATH" "$script") >/tmp/helm-dependency-guard.out 2>&1; then
+  if (cd "$workdir" && PATH="$bindir:$PATH" "$script" deps-check) >/tmp/helm-dependency-guard.out 2>&1; then
     fail "expected wrong dependency status to fail"
   fi
 
@@ -135,7 +135,7 @@ test_fails_when_build_mutates_lock() {
   setup_repo "$workdir" demo
   write_fake_helm "$bindir" "ok" "true"
 
-  if (cd "$workdir" && PATH="$bindir:$PATH" "$script") >/tmp/helm-dependency-guard.out 2>&1; then
+  if (cd "$workdir" && PATH="$bindir:$PATH" "$script" deps-check) >/tmp/helm-dependency-guard.out 2>&1; then
     fail "expected dependency build mutation to fail"
   fi
 
@@ -150,7 +150,7 @@ test_passes_when_dependencies_are_current() {
   setup_repo "$workdir" demo
   write_fake_helm "$bindir" "ok"
 
-  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script") >/tmp/helm-dependency-guard.out 2>&1 ||
+  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script" deps-check) >/tmp/helm-dependency-guard.out 2>&1 ||
     fail "expected current dependencies to pass"
 }
 
@@ -162,7 +162,7 @@ test_passes_without_git_available() {
   write_fake_helm "$bindir" "ok"
   write_missing_git "$bindir"
 
-  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script") >/tmp/helm-dependency-guard.out 2>&1 ||
+  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script" deps-check) >/tmp/helm-dependency-guard.out 2>&1 ||
     fail "expected current dependencies to pass without git"
 }
 
@@ -173,7 +173,7 @@ test_skips_dhi_build_without_credentials() {
   setup_repo "$workdir" demo "oci://dhi.io"
   write_failing_dependency_build_helm "$bindir"
 
-  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script") >/tmp/helm-dependency-guard.out 2>&1 ||
+  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script" deps-check) >/tmp/helm-dependency-guard.out 2>&1 ||
     fail "expected DHI dependency build to be skipped without credentials"
 
   grep -q "Skipping dependency check for charts/demo" /tmp/helm-dependency-guard.out ||
@@ -188,7 +188,7 @@ test_checks_dhi_build_with_credentials() {
   write_fake_helm "$bindir" "ok"
 
   (cd "$workdir" &&
-    DHI_USERNAME=test-user DHI_PASSWORD=test-password HELM_LOG="${workdir}/helm.log" PATH="$bindir:$PATH" "$script") >/tmp/helm-dependency-guard.out 2>&1 ||
+    DHI_USERNAME=test-user DHI_PASSWORD=test-password HELM_LOG="${workdir}/helm.log" PATH="$bindir:$PATH" "$script" deps-check) >/tmp/helm-dependency-guard.out 2>&1 ||
     fail "expected DHI dependency build to be checked with credentials"
 
   grep -qx "dependency list charts/demo" "${workdir}/helm.log" ||
@@ -203,7 +203,7 @@ test_republished_archive_does_not_fail_or_replace_vendor() {
   mkdir -p "$workdir" "$bindir"
   setup_repo "$workdir" demo
   write_fake_helm "$bindir" "ok" "archive"
-  (cd "$workdir" && PATH="$bindir:$PATH" "$script") >"${tmpdir}/republished.out" 2>&1 ||
+  (cd "$workdir" && PATH="$bindir:$PATH" "$script" deps-check) >"${tmpdir}/republished.out" 2>&1 ||
     fail "upstream republication must not fail validation of committed dependencies"
   [ ! -s "$workdir/charts/demo/charts/child-1.0.0.tgz" ] ||
     fail "validation must preserve the committed archive"

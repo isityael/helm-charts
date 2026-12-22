@@ -1,5 +1,5 @@
 # helm-charts — CI: lint changed charts on pushes and PRs, or all charts
-# when the previous revision is unavailable (see .ci/changed-charts.sh).
+# when the previous revision is unavailable (see .ci/chart-ci/selection.rs).
 # OCI publishing is handled by release-all.yaml; Forgejo Actions
 # (.forgejo/workflows/release-tag.yaml) tags each published chart version.
 when:
@@ -21,25 +21,47 @@ steps:
       - node --test .ci/tests/renovate-helm-dependency-update.mjs
 
   - name: chart-version-guard
-    image: git.m0sh1.cc/isityael/chart-version-guard:v0.1.0-ym.31
+    image: git.m0sh1.cc/isityael/chart-version-guard:v0.1.0-ym.32
     entrypoint: ["/usr/local/bin/chart-version-guard", "check", "--ci", "woodpecker", "--repo", "."]
 
+  - name: prepare-chart-ci
+    image: dhi.io/git:2.47.3-debian13-dev
+    entrypoint: ["install", "-d", "-o", "65532", "-g", "65532", ".ci/bin"]
+
+  - name: build-chart-ci
+    image: git.m0sh1.cc/isityael/ci-rust-zig:v1.0.2186
+    commands:
+      - rustc --edition 2024 -Dwarnings --test .ci/chart-ci/main.rs -o /tmp/chart-tests
+      - /tmp/chart-tests
+      - >-
+        rustc --edition 2024 -Dwarnings --target=x86_64-unknown-linux-musl --sysroot=/opt/rz/musl
+        -Clinker=musl-gcc -Coverflow-checks=yes -Copt-level=s .ci/chart-ci/main.rs -o .ci/bin/chart-ci
+
   - name: repository-contracts
-    # harbor.m0sh1.cc/apps/* is disabled for Renovate in the shared base preset
-    # ("Ignore self-built images"), so the previous ci-contract-* pin could
-    # never be updated. Track the released tag that infra also runs; jq and
-    # python3 ship in the image, so only the genuinely absent tools are added.
     image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2215
     commands:
-      - apk add --no-cache deno perl perl-utils ripgrep
-      - bash .ci/test-shell.sh
+      - infra-native ci migration-check --baseline .ci/migration-baseline.json
+      - .ci/bin/chart-ci contracts
+
+  - name: basic-memory-sessions
+    image: dhi.io/deno:2.9.8-debian13
+    environment:
+      DENO_DIR: /tmp/deno
+    entrypoint:
+      - /usr/local/bin/deno
+      - test
+      - --allow-all
+      - .ci/tests/basic-memory-mcp-shim-sessions.ts
+      - "--"
+      - .ci/bin/shim.ts
 
   - name: helm-lint-pr
     image: &helm dhi.io/helm:4.3.3-debian13-dev
     commands: &helm-lint
-      - bash .ci/helm-lint.sh
+      - .ci/bin/chart-ci lint
     when:
       - event: pull_request
+      - event: manual
 
   # Same as helm-lint-pr, plus DHI credentials (not exposed to pull requests).
   - name: helm-lint
@@ -57,18 +79,8 @@ steps:
   # CRDs resolve from the datreeio catalog; kinds it lacks are skipped.
   - name: kubeconform
     image: *lint-tools
-    commands:
-      - |
-        if ! ls .ci/rendered/*.yaml >/dev/null 2>&1; then echo "No rendered charts."; exit 0; fi
-        schema='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main'
-        kubeconform -strict -summary -ignore-missing-schemas \
-          -schema-location default \
-          -schema-location "$schema/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
-          .ci/rendered/*.yaml
+    entrypoint: [".ci/bin/chart-ci", "kubeconform"]
 
   - name: kube-linter
     image: *lint-tools
-    commands:
-      - |
-        if ! ls .ci/rendered/*.yaml >/dev/null 2>&1; then echo "No rendered charts."; exit 0; fi
-        kube-linter lint .ci/rendered --config .kube-linter.yaml
+    entrypoint: [".ci/bin/chart-ci", "kube-linter"]

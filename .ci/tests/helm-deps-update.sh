@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-script="${repo_root}/.ci/helm-deps-update.sh"
+script="${repo_root}/.ci/bin/chart-ci"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
@@ -69,7 +69,7 @@ chmod +x "${tmpdir}/bin/helm"
 
 output="$({
   cd "${tmpdir}"
-  HELM_CHARTS_ROOT="${tmpdir}" HELM_UPDATE_LOG="${tmpdir}/updates.log" PATH="${tmpdir}/bin:${PATH}" "${script}"
+  HELM_CHARTS_ROOT="${tmpdir}" HELM_UPDATE_LOG="${tmpdir}/updates.log" PATH="${tmpdir}/bin:${PATH}" "${script}" deps-update
 })"
 
 [ "$(cat "${tmpdir}/updates.log")" = "charts/stale/" ] ||

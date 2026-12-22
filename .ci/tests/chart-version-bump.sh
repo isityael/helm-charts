@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-script="${repo_root}/.ci/chart-version-bump.sh"
+script="${repo_root}/.ci/bin/chart-ci"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
@@ -82,7 +82,7 @@ test_values_change_bumps_chart_version() {
   rm "$workdir/charts/demo/values.yaml.bak"
   git -C "$workdir" add charts/demo/values.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -96,7 +96,7 @@ test_template_change_bumps_chart_version() {
   printf '\n  labels:\n    app: demo\n' >>"$workdir/charts/demo/templates/deployment.yaml"
   git -C "$workdir" add charts/demo/templates/deployment.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -110,7 +110,7 @@ test_schema_change_bumps_chart_version() {
   printf '%s\n' '{"type":"object","additionalProperties":false}' >"$workdir/charts/demo/values.schema.json"
   git -C "$workdir" add charts/demo/values.schema.json
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -125,7 +125,7 @@ test_app_version_change_bumps_chart_version() {
   rm "$workdir/charts/demo/Chart.yaml.bak"
   git -C "$workdir" add charts/demo/Chart.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -140,7 +140,7 @@ test_nested_dependency_change_bumps_chart_version() {
   rm "$workdir/charts/demo/charts/child/values.yaml.bak"
   git -C "$workdir" add charts/demo/charts/child/values.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -154,7 +154,7 @@ test_deleted_packaged_file_bumps_chart_version() {
   rm "$workdir/charts/demo/templates/deployment.yaml"
   git -C "$workdir" add charts/demo/templates/deployment.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -168,7 +168,7 @@ test_readme_change_bumps_chart_version() {
   printf '\nInstall with Helm.\n' >>"$workdir/charts/demo/README.md"
   git -C "$workdir" add charts/demo/README.md
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -183,7 +183,7 @@ test_ci_asset_change_bumps_chart_version() {
   rm "$workdir/charts/demo/ci/test-values.yaml.bak"
   git -C "$workdir" add charts/demo/ci/test-values.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -200,7 +200,7 @@ test_existing_chart_version_change_is_not_bumped_again() {
   rm "$workdir/charts/demo/Chart.yaml.bak"
   git -C "$workdir" add charts/demo/values.yaml charts/demo/Chart.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "1.2.9"
   assert_staged "$workdir" "charts/demo/Chart.yaml"
@@ -215,7 +215,7 @@ test_v_prefixed_version_is_preserved() {
   rm "$workdir/charts/demo/values.yaml.bak"
   git -C "$workdir" add charts/demo/values.yaml
 
-  (cd "$workdir" && "$script")
+  (cd "$workdir" && "$script" bump)
 
   assert_version "$workdir" "v1.2.4"
   assert_staged "$workdir" "charts/demo/Chart.yaml"

@@ -5,6 +5,8 @@ This repository publishes Helm charts as OCI artefacts to
 
 ## Prerequisites
 
+- Rust 1.100.1 for local validation and Deno 2 for the rendered session test
+
 - [mise](https://mise.jdx.dev/), which installs the pinned tools from `mise.toml`
   (Helm, kubeconform, kube-linter, prek and others)
 
@@ -17,7 +19,7 @@ This repository publishes Helm charts as OCI artefacts to
    ```
 
    On commit, prek runs the YAML and JSON checks, bumps the owning chart's
-   version, and lints the charts with staged changes via `.ci/helm-lint.sh`.
+   version, and lints the charts with staged changes via `mise run helm-lint`.
 
 2. Lint and render charts, then validate the rendered manifests:
 
@@ -53,7 +55,7 @@ only lint and test the charts they touch, unless they change shared CI inputs.
 - chart-version-guard
 - Repository contract tests (`.ci/tests/`)
 - Helm dependency drift, `helm lint --with-subcharts` and rendering
-  (`.ci/helm-lint.sh`)
+  (`mise run helm-lint`)
 - kubeconform, with CRD schemas from the datreeio catalog
 - kube-linter (`.kube-linter.yaml`)
 

@@ -20,17 +20,14 @@ fail() {
 [[ "$(yq -r '[.when[] | select(.event == "push" and .branch == "main") | .path.include[] | select(. == ".woodpecker/build.yaml")] | length' "$release_workflow")" -eq 1 ]] \
   || fail "build workflow repairs must retrigger release-all for previously blocked chart changes"
 
-[[ "$(yq -r '[.steps[] | select(.name == "repository-contracts") | .commands[] | select(. == "bash .ci/test-shell.sh")] | length' "$build_workflow")" -eq 1 ]] \
+[[ "$(yq -r '[.steps[] | select(.name == "repository-contracts") | .commands[] | select(. == ".ci/bin/chart-ci contracts")] | length' "$build_workflow")" -eq 1 ]] \
   || fail "build validation must execute the repository contract suite"
 
-[[ "$(yq -r '[.steps[] | select(.name == "repository-contracts") | .commands[] | select(test("(^| )ripgrep( |$)"))] | length' "$build_workflow")" -eq 1 ]] \
-  || fail "repository contract image must install ripgrep for rg-based checks"
+[[ "$(yq -r '[.steps[] | select(.name == "basic-memory-sessions") | .entrypoint[] | select(. == ".ci/tests/basic-memory-mcp-shim-sessions.ts")] | length' "$build_workflow")" -eq 1 ]] \
+  || fail "rendered Basic Memory sessions require the Deno runtime step"
 
-[[ "$(yq -r '[.steps[] | select(.name == "repository-contracts") | .commands[] | select(test("(^| )perl( |$)"))] | length' "$build_workflow")" -eq 1 ]] \
-  || fail "repository contract image must install Perl for chart-version fixtures"
-
-[[ "$(yq -r '[.steps[] | select(.name == "repository-contracts") | .commands[] | select(test("(^| )perl-utils( |$)"))] | length' "$build_workflow")" -eq 1 ]] \
-  || fail "repository contract image must install shasum for archive fixtures"
+[[ "$(yq -r '[.steps[] | select(.name == "repository-contracts") | .commands[] | select(test("(^| )apk add( |$)"))] | length' "$build_workflow")" -eq 0 ]] \
+  || fail "repository contract tools must come from prebuilt images"
 
 [[ "$(yq -r '[.steps[] | select(.name == "repository-contracts")] | length' "$build_workflow")" -eq 1 ]] \
   || fail "build workflow must define exactly one repository-contracts step"

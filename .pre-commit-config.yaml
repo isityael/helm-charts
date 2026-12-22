@@ -60,14 +60,14 @@ repos:
 
       - id: chart-version-bump
         name: bump owning chart version for packaged chart changes
-        entry: .ci/chart-version-bump.sh
+        entry: mise run chart-ci:bump
         language: system
         pass_filenames: false
         files: ^charts/[^/]+/
 
       - id: helm-lint
         name: helm lint (changed charts)
-        entry: .ci/helm-lint.sh --staged
+        entry: mise run helm-lint -- --staged
         language: system
         pass_filenames: false
         files: ^charts/

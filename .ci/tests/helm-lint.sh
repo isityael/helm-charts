@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-script="${repo_root}/.ci/helm-lint.sh"
+script="${repo_root}/.ci/bin/chart-ci"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}" /tmp/helm-lint.out' EXIT
@@ -37,7 +37,6 @@ metadata:
 YAML
   mkdir -p "$workdir/charts/demo/charts" "$workdir/.ci"
   printf 'vendored archive\n' >"$workdir/charts/demo/charts/child-1.0.0.tgz"
-  cp "${repo_root}/.ci/check-helm-dependencies.sh" "$workdir/.ci/"
 
   git -C "$workdir" add charts/demo
   git -C "$workdir" commit -qm "Initial chart"
@@ -115,7 +114,7 @@ test_repo_name_collision_uses_next_available_name() {
   printf '\nannotations: {}\n' >>"$workdir/charts/demo/Chart.yaml"
   git -C "$workdir" add charts/demo/Chart.yaml
 
-  (cd "$workdir" && PATH="$bindir:$PATH" "$script" --staged) >/tmp/helm-lint.out 2>&1 ||
+  (cd "$workdir" && PATH="$bindir:$PATH" "$script" lint --staged) >/tmp/helm-lint.out 2>&1 ||
     fail "expected helm lint hook to avoid existing repo names"
 
   grep -qx "repo add repo-1 https://charts.christianhuth.de" "$log" ||
@@ -134,7 +133,7 @@ test_dhi_dependency_build_skipped_without_credentials() {
   rm -f "$workdir/charts/demo/Chart.yaml.bak"
   git -C "$workdir" add charts/demo/Chart.yaml
 
-  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script" --staged) >/tmp/helm-lint.out 2>&1 ||
+  (cd "$workdir" && env -u DHI_USERNAME -u DHI_PASSWORD PATH="$bindir:$PATH" "$script" lint --staged) >/tmp/helm-lint.out 2>&1 ||
     fail "expected the hook to skip DHI dependency builds without credentials"
 
   if grep -q "^dependency build " "$log"; then
@@ -155,7 +154,7 @@ test_dependency_build_does_not_modify_checkout() {
   printf '\nannotations: {}\n' >>"$workdir/charts/demo/Chart.yaml"
   git -C "$workdir" add charts/demo/Chart.yaml
 
-  (cd "$workdir" && PATH="$bindir:$PATH" "$script" --staged) >/tmp/helm-lint.out 2>&1 ||
+  (cd "$workdir" && PATH="$bindir:$PATH" "$script" lint --staged) >/tmp/helm-lint.out 2>&1 ||
     fail "expected dependency build and lint to succeed"
 
   [[ "$(cat "$workdir/charts/demo/charts/child-1.0.0.tgz")" == "vendored archive" ]] ||

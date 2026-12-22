@@ -82,7 +82,7 @@ if helm template proxmox-csi-plugin "$chart" \
   2>"${tmpdir}/legacy-inline.err"; then
   fail "legacy inline Proxmox credentials were accepted"
 fi
-if rg -q "$marker" "${tmpdir}/legacy-inline.yaml"; then
+if grep -Fq "$marker" "${tmpdir}/legacy-inline.yaml"; then
   fail "legacy inline Proxmox credential marker rendered into a manifest"
 fi
 

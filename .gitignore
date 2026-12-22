@@ -11,3 +11,4 @@ memory-bank/
 .vscode/
 .ci/rendered/
 charts/deprecated
+.ci/bin/
