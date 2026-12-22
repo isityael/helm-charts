@@ -26,9 +26,9 @@
   ".ci/tests/proxmox-csi-plugin-hardening-contract.sh":
     "3b71d92293e934244c328897dfaf8217673e4fb3467c795b760692d056f411b3",
   ".ci/tests/publish-artifacthub-metadata.sh":
-    "65ce6f9e1310ad14ec36e0bef4b46182615ca7c1078bb0c72f4c132ff796d41f",
+    "0a42ef363b530accf76f41c6b45e884d302b611b761e6cd0b2a3b032c1029480",
   ".ci/tests/publish-oci-signing.sh":
-    "bea616f9d22caf8c6d5c64c7243ac6ff726ca3e7f05bb93c8364af44af765e91",
+    "e4d97bb8e6b55eaf733a2310e5c92f5b3734ad10cb168bd6418f70991ca1ee92",
   ".ci/tests/renovate-helm-dependency-update.mjs":
     "b503064196a8a4356b173841a19d5de95136da6efbc46970ca01e9a5683aa8bb",
   ".ci/tests/valkey-ha-readiness.sh":

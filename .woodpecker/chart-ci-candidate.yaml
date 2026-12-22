@@ -1,0 +1,49 @@
+# Protected, unprivileged builder. Never expose registry credentials to Rust
+# compilation, tests or source inputs. Only the Crane step publishes the layer.
+when:
+  - event: push
+    branch: main
+    path:
+      include:
+        - .ci/chart-ci/CANDIDATE
+
+labels:
+  workload: light
+
+steps:
+  - name: prepare-layer
+    image: dhi.io/helm:4.3.3-debian13-dev
+    commands:
+      - install -d -o 65532 -g 65532 .ci/bin .ci/bin/usr/local/bin
+      - install -m 0555 /usr/bin/helm .ci/bin/usr/local/bin/helm
+
+  - name: build-layer
+    image: git.m0sh1.cc/isityael/ci-rust-zig:v1.0.2186
+    environment:
+      CARGO_TARGET_DIR: /tmp/chart-tools
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS: "--sysroot=/opt/rz/musl -Clinker=musl-gcc"
+    commands:
+      - rustc --edition 2024 -Dwarnings --test .ci/chart-ci/main.rs -o /tmp/chart-tests
+      - /tmp/chart-tests
+      - >-
+        rustc --edition 2024 -Dwarnings --target=x86_64-unknown-linux-musl --sysroot=/opt/rz/musl
+        -Clinker=musl-gcc -Coverflow-checks=yes -Copt-level=s .ci/chart-ci/main.rs -o .ci/bin/usr/local/bin/chart-ci
+      - >-
+        cargo build --manifest-path .ci/chart-version-guard/Cargo.toml --release --locked -j 1
+        --target=x86_64-unknown-linux-musl --bin chart-version-guard
+      - >-
+        install -m 0555 /tmp/chart-tools/x86_64-unknown-linux-musl/release/chart-version-guard
+        .ci/bin/usr/local/bin/chart-version-guard
+      - .ci/bin/usr/local/bin/helm version --short
+      - .ci/bin/usr/local/bin/chart-version-guard --help
+      - sha256sum .ci/bin/usr/local/bin/*
+      - tar --owner=0 --group=0 --mtime=@0 -cf .ci/bin/layer.tar -C .ci/bin usr/local/bin
+
+  - name: publish-candidate
+    image: dhi.io/crane:0.22.1-debian13-dev
+    environment:
+      REGISTRY_USERNAME:
+        from_secret: forgejo_package_username
+      REGISTRY_PASSWORD:
+        from_secret: forgejo_package_token
+    entrypoint: [".ci/bin/usr/local/bin/chart-ci", "image", "candidate"]

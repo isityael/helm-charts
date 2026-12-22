@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-publish_script="${repo_root}/.ci/publish-oci.sh"
+publish_script="${repo_root}/.ci/bin/chart-ci"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
@@ -32,6 +32,7 @@ case "$1" in
     echo "helm registry $*" >>"$HELM_LOG"
     ;;
   show)
+    echo "chart not found" >&2
     exit 1
     ;;
   dependency)
@@ -48,7 +49,7 @@ case "$1" in
   push)
     echo "helm push $*" >>"$HELM_LOG"
     printf 'Pushed: git.m0sh1.cc/isityael/charts/demo:1.2.3\n' >&2
-    printf 'Digest: sha256:abc123\n' >&2
+    printf 'Digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n' >&2
     ;;
   *)
     echo "unexpected helm command: $*" >&2
@@ -69,11 +70,11 @@ test_publish_records_digest_reference_for_signing() {
   export FORGEJO_PACKAGE_TOKEN="test-token"
   unset COSIGN_PRIVATE_KEY COSIGN_PASSWORD
 
-  (cd "$workdir" && "$publish_script")
+  (cd "$workdir" && "$publish_script" publish)
 
   local refs_file="${workdir}/.ci/published-oci-refs.txt"
   [ -f "$refs_file" ] || fail "expected published refs file"
-  grep -qx "git.m0sh1.cc/isityael/charts/demo@sha256:abc123" "$refs_file" \
+  grep -qx "git.m0sh1.cc/isityael/charts/demo@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" "$refs_file" \
     || fail "expected immutable digest ref in published refs file"
 }
 
@@ -95,9 +96,9 @@ SH
   export COSIGN_PRIVATE_KEY="test-private-key"
   export COSIGN_PASSWORD="test-password"
 
-  (cd "$workdir" && "$publish_script")
+  (cd "$workdir" && "$publish_script" publish)
 
-  grep -qx "sign --yes --key env://COSIGN_PRIVATE_KEY git.m0sh1.cc/isityael/charts/demo@sha256:abc123" "$COSIGN_LOG" \
+  grep -qx "sign --yes --key env://COSIGN_PRIVATE_KEY git.m0sh1.cc/isityael/charts/demo@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" "$COSIGN_LOG" \
     || fail "expected cosign to sign immutable digest ref"
 }
 
@@ -115,7 +116,7 @@ test_publish_requires_cosign_password_with_private_key() {
   export COSIGN_PRIVATE_KEY="test-private-key"
   unset COSIGN_PASSWORD
 
-  if (cd "$workdir" && "$publish_script") >"${workdir}/stdout" 2>"${workdir}/stderr"; then
+  if (cd "$workdir" && "$publish_script" publish) >"${workdir}/stdout" 2>"${workdir}/stderr"; then
     fail "expected publish to fail when COSIGN_PRIVATE_KEY is set without COSIGN_PASSWORD"
   fi
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-publish_script="${repo_root}/.ci/publish-artifacthub-metadata.sh"
+publish_script="${repo_root}/.ci/bin/chart-ci"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
@@ -58,7 +58,7 @@ test_publishes_metadata_for_every_chart_repository() {
       PATH="${workdir}/bin:${PATH}" \
       FORGEJO_PACKAGE_USERNAME="test-user" \
       FORGEJO_PACKAGE_TOKEN="test-token" \
-      "$publish_script"
+      "$publish_script" artifacthub
   )
 
   grep -Fxq 'password=test-token' "${workdir}/oras.log" || fail "expected token on oras standard input"
@@ -97,7 +97,7 @@ test_requires_repository_metadata() {
 
   if (
     cd "$workdir"
-    PATH="${workdir}/bin:${PATH}" FORGEJO_PACKAGE_USERNAME=test-user FORGEJO_PACKAGE_TOKEN=test-token "$publish_script"
+    PATH="${workdir}/bin:${PATH}" FORGEJO_PACKAGE_USERNAME=test-user FORGEJO_PACKAGE_TOKEN=test-token "$publish_script" artifacthub
   ) >"${workdir}/stdout" 2>"${workdir}/stderr"; then
     fail "expected empty repository metadata to fail"
   fi
@@ -120,7 +120,7 @@ test_limits_metadata_to_published_charts() {
       PATH="${workdir}/bin:${PATH}" \
       FORGEJO_PACKAGE_USERNAME="test-user" \
       FORGEJO_PACKAGE_TOKEN="test-token" \
-      "$publish_script"
+      "$publish_script" artifacthub
   )
 
   grep -Fq 'push git.m0sh1.cc/isityael/charts/alpha:artifacthub.io' "${workdir}/oras.log" \

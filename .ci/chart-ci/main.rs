@@ -1,6 +1,9 @@
 //! CI commands shared by Helm lint, repository contracts and local hooks.
 //! Built once using the pinned Rust image, without Cargo downloads.
+mod forgejo;
 mod helm;
+mod image;
+mod publication;
 mod selection;
 
 use std::{
@@ -124,6 +127,12 @@ fn manifests(tool: &str) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd, action] if cmd=="image" => image::publish(action),
+        [cmd] if cmd=="harbor-check" => forgejo::harbor_check(),
+        [cmd] if cmd=="harbor-tag" => forgejo::release(true),
+        [cmd] if cmd=="tag" => forgejo::release(false),
+        [cmd] if cmd=="publish" => publication::publish(),
+        [cmd] if cmd=="artifacthub" => publication::artifacthub(),
         [cmd] if cmd=="render-shim" => shim(),
         [cmd] if cmd=="bump"=>selection::bump(),
         [cmd] if cmd=="contracts" => contracts(),
@@ -132,7 +141,7 @@ fn main() -> Result<()> {
         [cmd] if cmd=="deps-update" => helm::update(),
         [cmd, charts @ ..] if cmd=="deps-check" => helm::check(&selection::explicit(charts)?),
         [cmd, charts @ ..] if cmd=="lint" => helm::lint(charts),
-        _ => Err("usage: chart-ci bump|contracts|render-shim|kubeconform|kube-linter|changed|deps-update|deps-check [charts...]|lint [--staged|charts...]".into()),
+        _ => Err("usage: chart-ci harbor-check|harbor-tag|tag|publish|artifacthub|bump|contracts|render-shim|kubeconform|kube-linter|changed|deps-update|deps-check [charts...]|lint [--staged|charts...]".into()),
     }
 }
 

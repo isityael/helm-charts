@@ -113,7 +113,7 @@ fn paths(changes: &str, shared: bool) -> Option<BTreeSet<String>> {
     }
     Some(selected)
 }
-fn select(changes: &str, shared: bool) -> Result<Vec<String>> {
+pub fn select(changes: &str, shared: bool) -> Result<Vec<String>> {
     match paths(changes, shared) {
         None => all(),
         Some(s) if s.is_empty() => Ok(vec![]),

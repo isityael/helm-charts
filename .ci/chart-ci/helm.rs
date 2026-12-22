@@ -124,7 +124,7 @@ fn lock(path: &Path) -> Result<Option<Vec<u8>>> {
 fn list(chart: &str) -> Result<String> {
     output(Command::new("helm").args(["dependency", "list", chart]))
 }
-fn valid_dependencies(report: &str) -> bool {
+pub fn valid_dependencies(report: &str) -> bool {
     report
         .lines()
         .skip(1)
