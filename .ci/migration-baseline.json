@@ -5,12 +5,14 @@
     "bf819f6a30b62b89584b63edc42e149d92e2154905d4f83978e6d74a5e0b8f59",
   ".ci/tests/valkey-ha-readiness.sh":
     "f97af66f8a9e2c1028c00b223d9ae940e633de3ef59f631885b140ca3ab29f8e",
+  "charts/basic-memory/templates/configmap.yaml":
+    "7c4ff42f13cf32d28e3a392b829fbe3f4a1eaf85c443cb84de68d1e16ed313a2",
   "charts/basic-memory/templates/deployment.yaml":
-    "00f13d5e83b91d053d0ca4b2d6fc60352bdd8fb0b85637a91d1c5f25dcbbdddd",
+    "f27ebef40c52d09b7bcaa652dfd7c8c7a839712043bd1057552b24369175db6c",
   "charts/cnpg-stack/templates/init-roles-job.yaml":
-    "1a5eb18f684964b94d17ec8b51074fd0ce1b3985143a93f9ae173381a81ec352",
+    "dff1afdcee78e436f3475adeea3b4791485c047a08d4f5c3b0b29b4e7352aa92",
   "charts/cnpg-stack/templates/tests/test-connection.yaml":
-    "b1cd44a6786e726512035428ba123d52befbb7abb57abb6ff85888d91ed7418d",
+    "c83e526ba3ee798c916757edf2f4e214cd14f1315dbf9f1faee21148a6b077cf",
   "charts/csi-driver-nfs/templates/csi-nfs-controller.yaml":
     "b2b0c4d60a5036819fc225c6f58e0aa572dd858838386fe54cb7f00a53cc7af0",
   "charts/csi-driver-nfs/templates/csi-nfs-node.yaml":
@@ -20,15 +22,15 @@
   "charts/csi-s3/templates/provisioner.yaml":
     "264089366a6f1c0ba0785ae85a36f075dcdf18f12f3eebf49e13c4acf4eb4f2e",
   "charts/forgejo-runner/ci/test-values.yaml":
-    "c508309b318303f0cbffa94e89c0f67f639cacaa417c5a6f889e515fb840d864",
+    "83878e9ad880eb75207428352eb3da6fe09c525be88bf791e5a0c1b4dbe9c84d",
   "charts/forgejo-runner/templates/deployment.yaml":
-    "0dfef80db45614955ecc75eac418145b8b518b7730d00cad170d94efb84cd4d4",
+    "5fa43bd9db235df89b5548590d7891bc6ca618be06aaa3ebbfe97f138d7fd520",
   "charts/kded-catalog/ci/test_contract.py":
     "1cdb1efb42176d13314d29c22e35d37090bf248fda41a2a4a878a97410371189",
   "charts/kded-catalog/templates/_helpers.tpl":
-    "40244f197ce60ff935952142c943cf4dd2baf8b7c3ad36d1ba0498f36e533918",
+    "6839f0a430af99c32aa35aa6876a2d33472dfd21e85583d253f1ffb6f8a5d33c",
   "charts/kded-catalog/templates/browser.yaml":
-    "d6d3b528fa1219dd911fabf531a1367321a64ec466013cdb09bfd60dc3ac60d3",
+    "5c6f8f26ee525a454db7a926b4d70225d29851925301e6af3c643e640718b2d0",
   "charts/proxmox-csi-plugin/templates/node-deployment.yaml":
     "846c148da630b9c36f6bb5b418d24aaa56c7708c6063f48a5addcbc10fc15f7c",
   "charts/traefik/templates/_helpers.tpl":
@@ -38,9 +40,9 @@
   "charts/valkey-ha/templates/prestop-configmap.yaml":
     "2efaadd91d371006e4d343e30325c556bcc898564d4cc80e4988eb0e3092956a",
   "charts/valkey-ha/templates/statefulset.yaml":
-    "9bbb075f46a5af0a755713a4e44a27253c6c91e0a4e09b092866b1ba809b168e",
+    "ce34ce4c56957abbf91e9ff5f84eeb478f221d49e81d82a28880e26200006041",
   "charts/valkey-ha/templates/witness.yaml":
-    "547d61f3725c60c957b87e0ed350cba87ac242cbc125ee7032b4451ffa4f60da",
+    "f942c7da08afcb850dfb68c2a1c026cbbc33c2dcdce4767a025cb73cf2d19f8c",
   "charts/valkey-official/templates/_helpers.tpl":
     "aab1688b6919368902d6105d953fc45d18253ccdb8b60ccfb459b7377ecd7b8c",
   "charts/valkey-official/templates/init_config.yaml":
@@ -48,9 +50,9 @@
   "charts/valkey-official/templates/sentinel-configmap.yaml":
     "a95c1d8ce6a610c9a1b9fd64ed6301ffd9cf6acc125a547db6a670c317ef79d7",
   "charts/valkey-official/templates/tests/auth.yaml":
-    "8f8ab70ff10e25b91ffe9c9d34c32416cfd8dadcc0a2a9725e315ca4cd54ccad",
+    "1156db50db05a754cc26369cd7e90e8b317c146ca84e0cece69b379cbc249a45",
   "charts/victoria-metrics-operator/charts/crds/templates/job.yaml":
-    "377cc6e1444502311b4a1e5e3f617f4c510cb01170c8c8383cdf92fa739e304c",
+    "8e276a5ec59359d109716902fc44aaefd0ddc3534b1f6f693ccf01dcf4a5880f",
   "cliff.toml":
     "3381cdefb5949187d14898875f6cc86267bbf02d1701a31bc5df454311c9d0c6"
 }
