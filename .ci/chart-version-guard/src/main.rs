@@ -1,5 +1,6 @@
 mod guard;
 mod infra;
+mod updater;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use guard::{Result, display, git};
@@ -107,7 +108,10 @@ fn run() -> Result<bool> {
             .ok_or("base and head refs are required")?
     };
     let head = if staged { ":index" } else { opts.head.as_str() };
-    let failures = guard::check(&opts.repo, &base, head, &opts.ignore)?;
+    let mut failures = guard::check(&opts.repo, &base, head, &opts.ignore)?;
+    if opts.ci.as_deref() == Some("infra") {
+        failures = updater::unexplained(&opts.repo, &base, head, failures)?;
+    }
     match format {
         None => {
             guard::bump(&opts.repo, &failures, write)?;

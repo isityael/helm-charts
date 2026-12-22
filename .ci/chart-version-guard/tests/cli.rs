@@ -181,3 +181,65 @@ fn nested_chart_does_not_fall_back_to_root() {
     );
     r.run(&["check", "--base", "HEAD~1"], 1);
 }
+
+#[test]
+fn infra_accepts_only_image_updater_versions() {
+    const BOT: [&str; 2] = ["argocd-image-updater", "image-updater@m0sh1.cc"];
+    const HUMAN: [&str; 2] = ["Test", "test@example.invalid"];
+    let values = |tag: &str, replicas: u8| {
+        format!("replicas: {replicas}\nimage:\n  repository: r/a\n  tag: \"{tag}\"\nlist:\n  - a\n")
+    };
+    // Each case is a series of commits after the base: author, file, content.
+    let check = |commits: &[([&str; 2], &str, String)], expected: i32| {
+        let r = Repo::new();
+        r.git(&["remote", "add", "origin", "."]);
+        r.chart("app", "0.1.0");
+        r.write("app/values.yaml", &values("v1", 1));
+        r.write("app/templates/a.yaml", "a: 1\n");
+        r.commit();
+        r.git(&["branch", "base"]);
+        for (who, file, content) in commits {
+            r.write(file, content);
+            r.git(&["add", "-A"]);
+            let (name, email) = (
+                format!("user.name={}", who[0]),
+                format!("user.email={}", who[1]),
+            );
+            r.git(&["-c", &name, "-c", &email, "commit", "-m", "update"]);
+        }
+        r.git(&["checkout", "-q", "-b", "work"]);
+        r.git(&["branch", "-f", "main", "base"]);
+        let out = Command::new(env!("CARGO_BIN_EXE_chart-version-guard"))
+            .current_dir(r.path())
+            .args(["check", "--ci", "infra", "--repo", "."])
+            .env("CI_PIPELINE_EVENT", "pull_request")
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(expected), "{commits:?} {out:?}");
+        // The exception belongs to infra mode only.
+        r.run(&["check", "--base", "base"], 1);
+    };
+    let file = "app/values.yaml";
+    check(&[(BOT, file, values("v2", 1))], 0);
+    check(
+        &[
+            (BOT, file, values("v2", 1)),
+            (BOT, file, values("v3", 1).replace("  - a", "- a")),
+        ],
+        0,
+    );
+    check(&[(HUMAN, file, values("v2", 1))], 1);
+    check(&[(BOT, file, values("v2", 2))], 1);
+    check(&[(BOT, file, values("latest", 1))], 1);
+    check(&[(BOT, "app/templates/a.yaml", "a: 2\n".into())], 1);
+    check(&[(BOT, "app/values-new.yaml", values("v2", 1))], 1);
+    for order in [[HUMAN, BOT], [BOT, HUMAN]] {
+        check(
+            &[
+                (order[0], file, values("v2", 1)),
+                (order[1], file, values("v3", 1)),
+            ],
+            1,
+        );
+    }
+}

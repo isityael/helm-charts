@@ -47,6 +47,9 @@ chart-version-guard check --ci woodpecker --repo . --ignore 'charts/**'
 - New charts pass when their new `Chart.yaml` has a top-level `version`.
 - Deleted charts pass.
 - `bump --write` only handles strict `x.y.z` versions.
+- With `--ci infra`, a chart may keep its version if every commit that changed it was made by
+  Argo CD Image Updater and changed nothing but image tags in existing values files. A repository
+  change, `latest`, any other value, a template or one other commit still needs a version bump.
 
 ## Maintenance
 
