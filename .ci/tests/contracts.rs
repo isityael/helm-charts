@@ -10,7 +10,8 @@ fn output(mut cmd: Command) -> String {
     let output = cmd.output().unwrap();
     assert!(
         output.status.success(),
-        "{cmd:?}: {}",
+        "{}: {}",
+        cmd.get_program().to_string_lossy(),
         String::from_utf8_lossy(&output.stderr)
     );
     String::from_utf8(output.stdout).unwrap()
@@ -414,3 +415,5 @@ fn release_gate() {
             .all(|segment| !segment.is_empty() && segment.bytes().all(|c| c.is_ascii_digit()))
     );
 }
+
+mod automation;

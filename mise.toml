@@ -61,6 +61,7 @@ hide = true
 run = [
   "mkdir -p .ci/bin",
   "rustc --edition 2024 -Dwarnings --test .ci/tests/contracts.rs -o .ci/bin/chart-contracts",
+  "rustc --edition 2024 -Dwarnings .ci/tests/fixture.rs -o .ci/bin/chart-fixture",
 ]
 
 [tasks."chart-ci:csi-s3"]

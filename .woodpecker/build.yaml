@@ -43,6 +43,9 @@ steps:
       - >-
         rustc --edition 2024 -Dwarnings --target=x86_64-unknown-linux-musl --sysroot=/opt/rz/musl
         -Clinker=musl-gcc --test .ci/tests/contracts.rs -o .ci/bin/chart-contracts
+      - >-
+        rustc --edition 2024 -Dwarnings --target=x86_64-unknown-linux-musl --sysroot=/opt/rz/musl
+        -Clinker=musl-gcc .ci/tests/fixture.rs -o .ci/bin/chart-fixture
 
   - name: repository-contracts
     image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2215

@@ -134,14 +134,15 @@ fn main() -> Result<()> {
         [cmd] if cmd=="publish" => publication::publish(),
         [cmd] if cmd=="artifacthub" => publication::artifacthub(),
         [cmd] if cmd=="render-shim" => shim(),
-        [cmd] if cmd=="bump"=>selection::bump(),
+        [cmd] if cmd=="bump"=>selection::bump(false),
+        [cmd, root] if cmd=="bump" && root=="--root"=>selection::bump(true),
         [cmd] if cmd=="contracts" => contracts(),
         [cmd] if cmd=="kubeconform" || cmd=="kube-linter" => manifests(cmd),
         [cmd] if cmd=="changed" => {for c in selection::changed()? { println!("{c}"); } Ok(())}
         [cmd] if cmd=="deps-update" => helm::update(),
         [cmd, charts @ ..] if cmd=="deps-check" => helm::check(&selection::explicit(charts)?),
         [cmd, charts @ ..] if cmd=="lint" => helm::lint(charts),
-        _ => Err("usage: chart-ci harbor-check|harbor-tag|tag|publish|artifacthub|bump|contracts|render-shim|kubeconform|kube-linter|changed|deps-update|deps-check [charts...]|lint [--staged|charts...]".into()),
+        _ => Err("usage: chart-ci harbor-check|harbor-tag|tag|publish|artifacthub|bump [--root]|contracts|render-shim|kubeconform|kube-linter|changed|deps-update|deps-check [charts...]|lint [--staged|charts...]".into()),
     }
 }
 

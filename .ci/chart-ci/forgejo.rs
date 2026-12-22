@@ -77,7 +77,57 @@ fn verify_images(rendered: &str, digest: &str) -> Result<()> {
     Ok(())
 }
 
+fn workflow(source: &str) -> Result<()> {
+    let rows = source.lines().map(str::trim).collect::<Vec<_>>();
+    for (line, count) in [
+        ("branches: [isityael/main]", 2),
+        ("EVENT_NAME: ${{ github.event_name }}", 2),
+        ("BEFORE_SHA: ${{ github.event.before }}", 2),
+        ("BASE_BRANCH: ${{ github.base_ref }}", 1),
+        ("FORGEJO_API_URL: ${{ github.server_url }}/api/v1", 1),
+        ("FORGEJO_REPOSITORY: ${{ github.repository }}", 1),
+        ("FORGEJO_TOKEN: ${{ github.token }}", 1),
+        ("run: chart-ci harbor-check", 1),
+        ("run: chart-ci harbor-tag", 1),
+        ("needs: validate", 1),
+        ("fetch-depth: 0", 2),
+        ("persist-credentials: false", 2),
+    ] {
+        if rows.iter().filter(|s| **s == line).count() != count {
+            return Err(format!(
+                "invalid Harbor release workflow, expected {count} lines matching {line}"
+            )
+            .into());
+        }
+    }
+    let images = rows
+        .iter()
+        .filter_map(|s| s.strip_prefix("container: git.m0sh1.cc/isityael/chart-ci:v"))
+        .collect::<Vec<_>>();
+    if images.len() != 2
+        || images[0] != images[1]
+        || images[0].split('.').count() != 3
+        || !images[0]
+            .split('.')
+            .all(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()))
+    {
+        return Err(
+            "Harbor validation and release must use matching versioned chart-ci images".into(),
+        );
+    }
+    if !rows.iter().any(|s| {
+        s.starts_with("if: ")
+            && s.contains("github.event_name != 'pull_request'")
+            && s.contains("github.ref == 'refs/heads/isityael/main'")
+            && s.contains("github.repository == 'isityael/harbor-helm'")
+    }) {
+        return Err("missing Harbor release branch restriction".into());
+    }
+    Ok(())
+}
+
 pub fn harbor_check() -> Result<()> {
+    workflow(&fs::read_to_string(".forgejo/workflows/release-tag.yaml")?)?;
     let base = if env::var("EVENT_NAME")? == "pull_request" {
         let branch = env::var("BASE_BRANCH")?;
         if branch != "isityael/main" {

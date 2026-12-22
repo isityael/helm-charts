@@ -201,19 +201,45 @@ fn next_version(text: &str) -> Result<String> {
         .collect())
 }
 
-pub fn bump() -> Result<()> {
-    let changes = git(&[
-        "diff",
-        "--cached",
-        "--name-only",
-        "--no-renames",
-        "-z",
-        "--diff-filter=ACDMRT",
-        "--",
-    ])?;
+fn root_source(path: &str) -> bool {
+    path.strip_prefix("templates/")
+        .is_some_and(|s| !s.is_empty())
+        || (!path.contains('/')
+            && path.starts_with("values")
+            && (path.ends_with(".yaml") || path.ends_with(".yml")))
+}
+
+pub fn bump(root: bool) -> Result<()> {
+    let paths = if root {
+        let changes = git(&[
+            "diff",
+            "--cached",
+            "--name-only",
+            "-z",
+            "--diff-filter=ACMRT",
+            "--",
+        ])?;
+        if !Path::new("Chart.yaml").is_file() || !changes.split_terminator('\0').any(root_source) {
+            return Ok(());
+        }
+        vec!["Chart.yaml".to_owned()]
+    } else {
+        let changes = git(&[
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "--diff-filter=ACDMRT",
+            "--",
+        ])?;
+        select(&changes, false)?
+            .into_iter()
+            .map(|chart| format!("{chart}/Chart.yaml"))
+            .collect()
+    };
     let mut changeset = vec![];
-    for chart in select(&changes, false)? {
-        let path = format!("{chart}/Chart.yaml");
+    for path in paths {
         let delta = git(&["diff", "--cached", "--unified=0", "--", &path])?;
         if delta.lines().any(|line| {
             line.strip_prefix(['+', '-'])
@@ -236,6 +262,28 @@ pub fn bump() -> Result<()> {
         println!("patch-bumped {path}");
     }
     Ok(())
+}
+
+#[test]
+fn root_patterns() {
+    for path in [
+        "values.yaml",
+        "values.yml",
+        "values-qa.yaml",
+        "valuesProd.yml",
+        "templates/sub/one.yaml",
+    ] {
+        assert!(root_source(path));
+    }
+    for path in [
+        "values.schema.json",
+        "values/one.yaml",
+        "charts/child/values.yaml",
+        "Chart.yaml",
+        "docs/values.yaml",
+    ] {
+        assert!(!root_source(path));
+    }
 }
 
 #[test]
