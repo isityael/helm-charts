@@ -90,6 +90,8 @@ fn main() {
     match command {
         "psql" => return sql(&args, root),
         "pg_isready" => return,
+        "valkey-cli" => return valkey(&args, &env::var("FIXTURE_MODE").unwrap()),
+        "nc" => return sentinel(&args, &env::var("FIXTURE_MODE").unwrap()),
         "git" => process::exit(127),
         _ => {}
     }
@@ -153,5 +155,53 @@ fn main() {
             .unwrap();
         }
         _ => panic!("unexpected fixture command {command}"),
+    }
+}
+
+fn valkey(args: &[&str], scenario: &str) {
+    if args.contains(&"CKQUORUM") {
+        println!(
+            "{}",
+            if scenario == "quorum" {
+                "NOQUORUM"
+            } else {
+                "OK"
+            }
+        );
+    } else if args.contains(&"primary") {
+        println!("master_repl_offset:100");
+    } else if scenario == "primary" {
+        println!("role:master\nconnected_slaves:0\nmaster_failover_state:no-failover");
+    } else if scenario == "down" {
+        println!("role:slave\nmaster_link_status:down\nmaster_sync_in_progress:0");
+    } else {
+        println!(
+            "role:slave\nmaster_link_status:up\nmaster_sync_in_progress:0\nmaster_host:primary\nmaster_port:6379\nslave_repl_offset:{}",
+            if scenario == "stale" { 99 } else { 100 }
+        );
+    }
+}
+fn sentinel(args: &[&str], scenario: &str) {
+    let mut query = String::new();
+    std::io::stdin().read_to_string(&mut query).unwrap();
+    let master = "cache-valkey-ha-0.cache-valkey-ha-headless.default.svc.cluster.local";
+    if query.starts_with("SENTINEL") {
+        if scenario == "unavailable" || (scenario == "minority" && args[2] != master) {
+            process::exit(1)
+        }
+        let target = if scenario == "stale" {
+            "another-primary"
+        } else {
+            master
+        };
+        print!("*2\r\n$80\r\n{target}\r\n$4\r\n6379\r\n");
+    } else {
+        assert!(query.starts_with("INFO replication"));
+        let role = if scenario == "replica" {
+            "slave"
+        } else {
+            "master"
+        };
+        print!("role:{role}\r\nconnected_slaves:0\r\nmaster_failover_state:no-failover\r\n");
     }
 }

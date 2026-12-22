@@ -544,3 +544,204 @@ fn harbor_protected_release() {
         before = head;
     }
 }
+
+#[test]
+fn cnpg_preserves_existing_credentials() {
+    let t = Case::new("cnpg-roles");
+    t.mock("psql");
+    t.mock("pg_isready");
+    t.write("secrets/ci-role/password", "fixture-password");
+    let chart = render(
+        "cnpg-stack",
+        &[
+            "--set-json",
+            r#"cnpg.roles=[{"enabled":true,"name":"ci_app","passwordSecret":{"name":"ci-role"}},{"enabled":true,"name":"ci_nopassword","login":false}]"#,
+            "--set-json",
+            r#"cnpg.databases=[{"enabled":true,"name":"ci_app","owner":"ci_app"}]"#,
+        ],
+    );
+    let script=chart.query(r#"select(.kind == "Job" and .metadata.name == "cnpg-main-init-roles") | .spec.template.spec.containers[0].command[2]"#);
+    assert!(script.contains("/secrets/"));
+    t.write(
+        "bootstrap",
+        &script.replace("/secrets/", &format!("{}/secrets/", t.0.display())),
+    );
+    for _ in 0..3 {
+        let mut cmd = t.command(Path::new("sh"));
+        cmd.arg("bootstrap").stdout(Stdio::null());
+        assert!(cmd.status().unwrap().success());
+    }
+    let actions = t.read("actions");
+    for (action, times) in [
+        ("create-password", 1),
+        ("create-role", 2),
+        ("create-database", 1),
+        ("pooler-auth", 15),
+    ] {
+        assert_eq!(
+            actions.lines().filter(|s| *s == action).count(),
+            times,
+            "{action}"
+        );
+    }
+}
+
+#[test]
+fn cnpg_stable_database_names() {
+    let key = r#"select(.kind == "Database") | .metadata.name"#;
+    let databases = |s: &str| {
+        render(
+            "cnpg-stack",
+            &["--set-json", &format!("cnpg.databases={s}")],
+        )
+    };
+    let valid = |name: &str| {
+        assert!(
+            !name.is_empty() && name.len() <= 63 && !name.starts_with('-') && !name.ends_with('-')
+        );
+        assert!(
+            name.bytes()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+        );
+    };
+    let demo = databases(r#"[{"enabled":true,"name":"ci_app","owner":"app"}]"#);
+    valid(&demo.query(key));
+    demo.check(r#"select(.kind == "Database") | .spec.name"#, "ci_app");
+    let long = databases(
+        r#"[{"enabled":true,"name":"this_is_a_very_long_database_name_with_a_shared_prefix_for_collision_a","owner":"app"},{"enabled":true,"name":"this_is_a_very_long_database_name_with_a_shared_prefix_for_collision_b","owner":"app"}]"#,
+    );
+    let names = long.query(key);
+    let lines = names.lines().collect::<Vec<_>>();
+    assert_eq!(lines.len(), 2);
+    assert_ne!(lines[0], lines[1]);
+    lines.iter().for_each(|s| valid(s));
+    let live = databases(
+        r#"[{"enabled":false,"ensure":"absent","name":"mautrix_discord","owner":"x"},{"enabled":true,"name":"zipline","owner":"zipline"}]"#,
+    );
+    let names = live.query(key);
+    let mut existing = names.lines().collect::<Vec<_>>();
+    existing.sort();
+    assert_eq!(existing, ["cnpg-main-mautrix-discord", "cnpg-main-zipline"]);
+}
+
+#[test]
+fn cnpg_dependencies() {
+    let chart = Manifest(fs::read_to_string("charts/cnpg-stack/Chart.yaml").unwrap());
+    let version =
+        chart.query(r#".dependencies[] | select(.name == "cloudnative-pg-chart") | .version"#);
+    let mut tar = Command::new("tar");
+    tar.args([
+        "-xOf",
+        &format!("charts/cnpg-stack/charts/cloudnative-pg-chart-{version}.tgz"),
+        "cloudnative-pg-chart/Chart.yaml",
+    ]);
+    let upstream = Manifest(output(tar));
+    chart.check(".appVersion", &upstream.query(".appVersion"));
+    let t = Case::new("cnpg-parent");
+    let path = fs::canonicalize("charts/cnpg-stack").unwrap();
+    t.write("Chart.yaml",&format!("apiVersion: v2\nname: parent\nversion: 0.0.0\ndependencies:\n  - name: cnpg-stack\n    version: \"{}\"\n    repository: file://{}\n",chart.query(".version"),path.display()));
+    let mut helm = t.command(Path::new("helm"));
+    helm.args(["dependency", "build", "."]);
+    output(helm);
+    let mut helm = t.command(Path::new("helm"));
+    helm.args(["template", "parent", "."]);
+    let doc = Manifest(output(helm));
+    assert!(
+        !doc.query(r#"select(.kind == "ConfigMap") | .metadata.name"#)
+            .lines()
+            .any(|name| name == "cnpg-grafana-dashboard")
+    );
+}
+
+#[test]
+fn cnpg_pooler_and_metrics() {
+    for (args, pdb) in [
+        ("cnpg.pgbouncer.replicas=1", 0),
+        ("cnpg.pgbouncer.replicas=2", 1),
+        (
+            "cnpg.pgbouncer.replicas=2,cnpg.pgbouncer.pdb.enabled=false",
+            0,
+        ),
+    ] {
+        let chart = render("cnpg-stack", &["--set", args]);
+        assert_eq!(
+            chart
+                .query(r#"select(.kind == "PodDisruptionBudget") | .kind"#)
+                .lines()
+                .count(),
+            pdb
+        );
+    }
+    let chart = render(
+        "cnpg-stack",
+        &[
+            "--set",
+            "cnpg.metrics.clusterScrape.name=cnpg-cluster-metrics,cnpg.metrics.clusterScrape.instancesOnly=false,cnpg.metrics.releaseLabel=kube-prometheus-stack",
+        ],
+    );
+    let scrape = r#"select(.metadata.name == "cnpg-cluster-metrics")"#;
+    chart.check(&format!("{scrape} | .kind"), "VMPodScrape");
+    chart.check(
+        &format!(r#"{scrape} | .spec.selector.matchLabels | has("cnpg.io/podRole")"#),
+        "false",
+    );
+    chart.check(
+        &format!("{scrape} | .metadata.labels.release"),
+        "kube-prometheus-stack",
+    );
+    render(
+        "cnpg-stack",
+        &["--set", "cnpg.metrics.scrapeKind=PodMonitor"],
+    )
+    .check(
+        r#"select(.metadata.name == "cnpg-main-metrics") | .kind"#,
+        "PodMonitor",
+    );
+}
+
+#[test]
+fn valkey_readiness_and_primary_routing() {
+    for primary in [false, true] {
+        let mut cmd = Command::new("helm");
+        cmd.args([
+            "template",
+            "cache",
+            "charts/valkey-ha",
+            "--namespace",
+            "default",
+            "-f",
+            "charts/valkey-ha/ci/test-values.yaml",
+            "--show-only",
+            "templates/prestop-configmap.yaml",
+        ]);
+        let (key, scenarios) = if primary {
+            cmd.args(["--set","replicaCount=2,sentinel.witness.enabled=true,sentinel.allowUnreplicatedWrites=true"]);
+            (
+                "primary-check.sh",
+                ["good", "minority", "stale", "replica", "unavailable"],
+            )
+        } else {
+            ("ready.sh", ["good", "stale", "down", "primary", "quorum"])
+        };
+        let manifest = Manifest(output(cmd));
+        let probe = manifest.query(&format!(r#".data["{key}"]"#));
+        assert!(probe.starts_with("#!/bin/sh"));
+        let t = Case::new(if primary { "route" } else { "ready" });
+        t.write("probe", &probe);
+        t.mock("valkey-cli");
+        t.mock("nc");
+        for scenario in scenarios {
+            let mut cmd = t.command(Path::new("sh"));
+            cmd.arg("probe").env("FIXTURE_MODE", scenario);
+            if primary {
+                cmd.args(["unused", "unused", "10.0.0.1", "6379"])
+                    .env("HAPROXY_SERVER_NAME", "cache-valkey-ha-0");
+            }
+            assert_eq!(
+                cmd.output().unwrap().status.success(),
+                scenario == "good",
+                "{key} {scenario}"
+            );
+        }
+    }
+}

@@ -417,3 +417,174 @@ fn release_gate() {
 }
 
 mod automation;
+
+// Render only. This chart stays disabled, and these inert image references
+// must never be installed.
+#[test]
+fn catalog_disabled_and_invalid_config() {
+    assert!(render("kded-catalog", &["-n", "apps"]).0.trim().is_empty());
+    for (values, message) in [
+        (
+            "enabled=true,image.spec=example.invalid/catalog:latest",
+            "pinned to a verified version tag",
+        ),
+        (
+            "enabled=true,image.spec=example.invalid/kded-catalog:1.0.0,auth.existingSecret=",
+            "existingSecret",
+        ),
+        ("auth.token=not-a-production-token", ""),
+        ("networkPolicy.sourceHosts[0]=*.example.org", ""),
+    ] {
+        let result = Command::new("helm")
+            .args([
+                "template",
+                "kded-catalog",
+                "charts/kded-catalog",
+                "-n",
+                "apps",
+                "--set",
+                values,
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            !result.status.success() && String::from_utf8_lossy(&result.stderr).contains(message)
+        );
+    }
+}
+
+#[test]
+fn catalog_private_runtime() {
+    let doc = render(
+        "kded-catalog",
+        &[
+            "-n",
+            "apps",
+            "--set",
+            "enabled=true,image.spec=example.invalid/kded-catalog:1.0.0,tailscale.enabled=true",
+        ],
+    );
+    let pod = r#"select(.kind == "Deployment") | .spec.template.spec"#;
+    doc.check(&format!("{pod}.automountServiceAccountToken"), "false");
+    doc.check(&format!("{pod}.securityContext.runAsUser"), "65532");
+    for (name, key) in [("postgres-ca", "ca.crt"), ("api-auth", "token")] {
+        let volume = format!(r#"{pod}.volumes[] | select(.name == "{name}") | .secret"#);
+        doc.check(&format!("{volume}.items | length"), "1");
+        doc.check(&format!("{volume}.items[0] | length"), "2");
+        for field in ["key", "path"] {
+            doc.check(&format!("{volume}.items[0].{field}"), key);
+        }
+        if name == "api-auth" {
+            doc.check(&format!("{volume}.secretName"), "kded-catalog-api-auth");
+        }
+    }
+    let app = format!("{pod}.containers[0]");
+    let mount = format!(r#"{app}.volumeMounts[] | select(.name == "api-auth")"#);
+    doc.check(&format!("{mount} | .mountPath"), "/run/secrets/api");
+    doc.check(&format!("{mount} | .readOnly"), "true");
+    doc.check(
+        &format!("{app}.securityContext.readOnlyRootFilesystem"),
+        "true",
+    );
+    for (name, value) in [
+        ("PGSSLMODE", "verify-full"),
+        ("AUTH_TOKEN_FILE", "/run/secrets/api/token"),
+        ("AUTH_TOKEN", ""),
+        ("PGPASSWORD", ""),
+        ("PGUSER", ""),
+    ] {
+        let expr = format!(r#"{app}.env[] | select(.name == "{name}")"#);
+        if value.is_empty() {
+            doc.check(&format!("{expr} | .name"), "")
+        } else {
+            doc.check(&format!("{expr} | .value"), value)
+        }
+    }
+    assert!(!doc.0.contains("ca.key"));
+    doc.check(
+        r#"select(.kind == "Ingress") | .spec.ingressClassName"#,
+        "tailscale",
+    );
+    let egress = r#"select(.kind == "CiliumNetworkPolicy") | .spec.egress[2]"#;
+    doc.check(&format!("{egress}.toFQDNs | length"), "2");
+    doc.check(&format!("{egress}.toFQDNs[] | length"), "1\n1");
+    doc.check(
+        &format!("{egress}.toFQDNs[].matchName"),
+        "macked.app\nappstorrent.ru",
+    );
+    let ports = format!("{egress}.toPorts[0].ports");
+    doc.check(&format!("{ports} | length"), "1");
+    doc.check(&format!("{ports}[0] | length"), "2");
+    doc.check(&format!("{ports}[0].port"), "443");
+    doc.check(&format!("{ports}[0].protocol"), "TCP");
+    doc.check(
+        r#"select(.kind == "PersistentVolumeClaim" or .kind == "Secret") | .kind"#,
+        "",
+    );
+    doc.check(
+        r#"select(.kind == "Service") | .spec | has("clusterIP")"#,
+        "false",
+    );
+}
+
+#[test]
+fn catalog_browser_fenced() {
+    let base = "enabled=true,api.enabled=false,auth.existingSecret=,image.spec=example.invalid/kded-catalog:1.0.0,browser.enabled=true,browser.persistence.storageClass=fixture-retain";
+    let doc = render(
+        "kded-catalog",
+        &[
+            "-n",
+            "apps",
+            "--set",
+            base,
+            "--set",
+            r"browser.replicaCount=0,browser.nodeSelector.kubernetes\.io/hostname=horse03",
+        ],
+    );
+    let names = doc.query(r#"select(.kind == "Deployment") | .metadata.name"#);
+    let mut names = names.lines().collect::<Vec<_>>();
+    names.sort();
+    assert_eq!(names, ["kded-catalog-browser", "kded-catalog-egress"]);
+    for name in names {
+        let deployment = object("Deployment", name);
+        doc.check(&format!("{deployment} | .spec.replicas"), "0");
+        doc.check(
+            &format!("{deployment} | .spec.template.spec.nodeSelector | length"),
+            "1",
+        );
+        doc.check(
+            &format!(
+                r#"{deployment} | .spec.template.spec.nodeSelector["kubernetes.io/hostname"]"#
+            ),
+            "horse03",
+        );
+    }
+    doc.check(
+        r#"select(.kind == "Secret" or .kind == "Ingress") | .kind"#,
+        "",
+    );
+    let policy = object("CiliumNetworkPolicy", "kded-catalog-browser");
+    doc.check(&format!("{policy} | .spec.ingress"), "[]");
+    doc.check(
+        &format!("{policy} | .spec.enableDefaultDeny.ingress"),
+        "true",
+    );
+    for secret in ["postgres", "api"] {
+        assert!(
+            !doc.0
+                .contains(&format!("secretName: kded-catalog-{secret}-auth"))
+        )
+    }
+    render(
+        "kded-catalog",
+        &[
+            "-n",
+            "apps",
+            "--set",
+            base,
+            "--set",
+            "networkPolicy.external=true",
+        ],
+    )
+    .check(r#"select(.kind == "CiliumNetworkPolicy") | .kind"#, "");
+}
