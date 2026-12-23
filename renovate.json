@@ -45,9 +45,9 @@
   },
   "bumpVersions": [
     {
-      "name": "Bump chart version for chart dependency updates",
+      "name": "Patch-bump every chart changed in the branch",
       "filePatterns": [
-        "{{packageFileDir}}/Chart.yaml"
+        "/^({{#each upgrades}}{{{packageFileDir}}}{{#unless @last}}|{{/unless}}{{/each}})/Chart\\.yaml$/"
       ],
       "matchStrings": [
         "version:\\s*\"?v?(?<version>\\d+\\.\\d+\\.\\d+)\"?"
@@ -125,22 +125,10 @@
         "dependencies",
         "helm",
         "csi-s3"
-      ],
-      "bumpVersions": [
-        {
-          "name": "Patch-bump csi-s3 for upstream chart updates",
-          "filePatterns": [
-            "charts/csi-s3/Chart.yaml"
-          ],
-          "matchStrings": [
-            "version:\\s*\"?v?(?<version>\\d+\\.\\d+\\.\\d+)\"?"
-          ],
-          "bumpType": "patch"
-        }
       ]
     },
     {
-      "description": "Patch-bump csi-s3 when its image references change",
+      "description": "Label csi-s3 image updates",
       "matchManagers": [
         "helm-values"
       ],
@@ -155,18 +143,6 @@
         "dependencies",
         "docker",
         "csi-s3"
-      ],
-      "bumpVersions": [
-        {
-          "name": "Patch-bump csi-s3 for image updates",
-          "filePatterns": [
-            "charts/csi-s3/Chart.yaml"
-          ],
-          "matchStrings": [
-            "version:\\s*\"?v?(?<version>\\d+\\.\\d+\\.\\d+)\"?"
-          ],
-          "bumpType": "patch"
-        }
       ]
     },
     {
@@ -195,27 +171,6 @@
           "helm": {}
         }
       }
-    },
-    {
-      "description": "Patch-bump chart versions when Renovate changes chart values",
-      "matchManagers": [
-        "helm-values"
-      ],
-      "matchFileNames": [
-        "charts/**/values*.yaml"
-      ],
-      "bumpVersions": [
-        {
-          "name": "Patch-bump adjacent Helm Chart.yaml",
-          "filePatterns": [
-            "{{packageFileDir}}/Chart.yaml"
-          ],
-          "matchStrings": [
-            "version:\\s*\"?v?(?<version>\\d+\\.\\d+\\.\\d+)\"?"
-          ],
-          "bumpType": "patch"
-        }
-      ]
     },
     {
       "matchManagers": [
