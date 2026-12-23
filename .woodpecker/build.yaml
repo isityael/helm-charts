@@ -33,7 +33,7 @@ steps:
         .metadata.name == "basic-memory-mcp-shim") | .data["shim.ts"]' > shim.ts
 
   - name: basic-memory-sessions
-    image: dhi.io/deno:2.9.9-debian13
+    image: dhi.io/deno:2.9.10-debian13
     environment:
       DENO_DIR: /tmp/deno
     entrypoint: [/usr/local/bin/deno, test, --allow-all, tools/tests/basic-memory-shim-sessions.ts, --, shim.ts]

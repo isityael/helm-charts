@@ -52,7 +52,7 @@ busyboxTools:
 denoTools:
   image:
     repository: dhi.io/deno
-    tag: "2.9.9-debian13"
+    tag: "2.9.10-debian13"
     pullPolicy: IfNotPresent
 
 # -----------------------------------------------------------------------------
