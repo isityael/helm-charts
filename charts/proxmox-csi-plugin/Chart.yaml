@@ -1,5 +1,5 @@
 apiVersion: v2
-appVersion: "v0.21.0-yael.3"
+appVersion: "v0.23.0-yael.4"
 description: Container Storage Interface plugin for Proxmox (isityael fork)
 home: https://github.com/isityael/proxmox-csi-plugin
 icon: https://raw.githubusercontent.com/sergelogvinov/proxmox-csi-plugin/main/charts/proxmox-csi-plugin/icon.png
@@ -17,7 +17,7 @@ sources:
   - https://github.com/sergelogvinov/proxmox-csi-plugin
   - https://github.com/isityael/proxmox-csi-plugin
 type: application
-version: 0.5.132
+version: 0.5.133
 
 kubeVersion: ">=1.28.0-0"
 annotations:
