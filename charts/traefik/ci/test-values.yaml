@@ -5,6 +5,7 @@ crowdsecBouncer:
   lapiKeyFile: /crowdsec/api-key
   mode: stream
   updateIntervalSeconds: 60
+  updateMaxFailure: 3
   httpTimeoutSeconds: 2
   appsecEnabled: true
   appsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422

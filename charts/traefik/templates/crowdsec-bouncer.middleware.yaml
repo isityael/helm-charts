@@ -12,6 +12,9 @@ spec:
       crowdsecLapiKeyFile: {{ .Values.crowdsecBouncer.lapiKeyFile | quote }}
       crowdsecMode: {{ .Values.crowdsecBouncer.mode }}
       updateIntervalSeconds: {{ .Values.crowdsecBouncer.updateIntervalSeconds }}
+      {{- with .Values.crowdsecBouncer.updateMaxFailure }}
+      updateMaxFailure: {{ . }}
+      {{- end }}
       httpTimeoutSeconds: {{ .Values.crowdsecBouncer.httpTimeoutSeconds | default 10 }}
       defaultDecisionSeconds: 60
       crowdsecAppsecEnabled: {{ .Values.crowdsecBouncer.appsecEnabled }}

@@ -2,7 +2,7 @@ apiVersion: v2
 name: traefik
 description: m0sh1 Traefik wrapper chart based on the Docker Hardened Images Traefik chart
 type: application
-version: 0.1.59
+version: 0.1.60
 
 appVersion: "3.7.16"
 kubeVersion: ">=1.29.0-0"
@@ -42,6 +42,8 @@ annotations:
     - name: dhi-traefik
       image: dhi.io/traefik:3.7.16-alpine3.24
   artifacthub.io/changes: |
+    - kind: added
+      description: Optional crowdsecBouncer.updateMaxFailure to tolerate short CrowdSec outages.
     - kind: changed
       description: Deploy Traefik 3.7.16 with the CrowdSec 1.8.1 plugin and verified Forgejo stream handling.
     - kind: changed

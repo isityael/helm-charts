@@ -65,6 +65,8 @@ crowdsecBouncer:
   lapiKeyFile: /crowdsec/api-key
   mode: stream
   updateIntervalSeconds: 60
+  # Failed syncs to tolerate before all requests are blocked (default 0).
+  updateMaxFailure: 3
   appsecEnabled: false
   trustedIPs:
     - 10.0.0.0/8
