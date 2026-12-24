@@ -18,7 +18,7 @@ steps:
       - gitleaks detect --source . --no-git --config .gitleaks.toml
 
   - name: chart-versions
-    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2315
+    image: &lint-tools git.m0sh1.cc/isityael/k8s-lint-tools:v1.0.2326
     commands:
       - infra chart check --ci --packaged
 
