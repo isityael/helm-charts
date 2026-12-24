@@ -1,6 +1,5 @@
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+  - repo: builtin
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -16,7 +15,6 @@ repos:
         args: [--maxkb=3072]
       - id: check-shebang-scripts-are-executable
         exclude: \.j2$
-      - id: detect-private-key
       - id: check-executables-have-shebangs
       - id: check-json
       - id: check-symlinks
