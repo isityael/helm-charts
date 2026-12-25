@@ -12,7 +12,7 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main' && github.repository == 'isityael/helm-charts'
     runs-on: ubuntu-latest
-    container: git.m0sh1.cc/isityael/ci-release-tools:v1.0.2317
+    container: git.m0sh1.cc/isityael/ci-release-tools:v1.0.2332
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
